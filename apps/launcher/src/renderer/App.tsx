@@ -28,6 +28,18 @@ import {
 } from './icons';
 
 const NICKNAME_RE = /^[A-Za-z0-9_]{3,16}$/;
+const ACCOUNTS_KEY = 'lastmc.accounts.v1';
+
+/** Alt hesaplar bu makinede saklanır (launcher'da localStorage, asar dışı). */
+function readAccounts(): string[] {
+  try {
+    const raw = localStorage.getItem(ACCOUNTS_KEY);
+    const list = raw ? (JSON.parse(raw) as unknown) : [];
+    return Array.isArray(list) ? list.filter((n): n is string => typeof n === 'string' && NICKNAME_RE.test(n)).slice(0, 6) : [];
+  } catch {
+    return [];
+  }
+}
 
 const STAGE_ORDER = ['checking', 'downloading', 'verifying', 'resourcepack', 'launching'] as const;
 const STAGE_LABEL: Record<string, string> = {
@@ -74,6 +86,7 @@ export function App() {
   const [java, setJava] = useState<{ required: number; major: number | null; version: string | null } | null>(null);
   const [javaList, setJavaList] = useState<{ available: JavaEntry[]; selected: string | null }>({ available: [], selected: null });
 
+  const [accounts, setAccounts] = useState<string[]>(readAccounts);
   const [nickname, setNickname] = useState('');
   const [versionId, setVersionId] = useState('');
   const [memoryGb, setMemoryGb] = useState(4);
@@ -118,7 +131,8 @@ export function App() {
       const preferred =
         local.versionId && cfg?.versions.some((v) => v.id === local.versionId) ? local.versionId : null;
       setVersionId(preferred ?? cfg?.defaultVersion ?? cfg?.versions[0]?.id ?? '');
-      setMemoryGb(local.memoryGb ?? cfg?.memory.default ?? 4);
+      const cap = Math.min(8, Math.max(2, Math.floor(Math.max(2, Math.round(mem.totalMb / 1024)) * 0.55)));
+      setMemoryGb(Math.min(local.memoryGb ?? cfg?.memory.default ?? 4, cap));
 
       if (resolved.config?.status === 'disabled') {
         setFailure(resolved.message);
@@ -206,13 +220,20 @@ export function App() {
   const cfg = config?.config ?? null;
   const blocked = Boolean(config?.playBlocked);
   const nicknameValid = NICKNAME_RE.test(nickname);
-  const ramOptions = cfg?.memory.options ?? [2, 3, 4, 5, 6, 7, 8];
-  const safeMaxGb = Math.max(2, Math.floor((memory.totalMb / 1024) * 0.6));
+  // RAM seçenekleri bu makinenin belleğinden türetilir (2 GB … min(8, ~%55)).
+  const totalGb = Math.max(2, Math.round(memory.totalMb / 1024));
+  const safeMaxGb = Math.min(8, Math.max(2, Math.floor(totalGb * 0.55)));
+  const ramOptions = useMemo(
+    () => Array.from({ length: Math.max(1, safeMaxGb - 1) }, (_, i) => i + 2),
+    [safeMaxGb],
+  );
   const ramRisky = memoryGb > safeMaxGb;
   const javaTooOld = java !== null && java.major !== null && java.major < java.required;
   const javaMissing = java !== null && java.major === null;
   const canPlay = Boolean(cfg) && !blocked && !update?.mandatory && nicknameValid && Boolean(versionId);
   const statusTone = config?.state === 'fresh' ? 'ok' : config?.state === 'disabled' ? 'bad' : config?.state ? 'warn' : 'muted';
+  // Ping atılamadıysa bu "sunucu kapalı" değil, "durum bilinmiyor" demektir.
+  const statusUnknown = !status || (!status.online && Boolean(status.error));
 
   const persist = (patch: Partial<LocalSettings>) => {
     setSettings((prev) => ({ ...prev, ...patch }));
@@ -227,6 +248,32 @@ export function App() {
   const useVersion = (id: string) => {
     setVersionId(id);
     persist({ versionId: id });
+  };
+
+  const rememberAccount = (name: string) => {
+    if (!NICKNAME_RE.test(name)) return;
+    const next = [name, ...accounts.filter((a) => a !== name)].slice(0, 6);
+    setAccounts(next);
+    try {
+      localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(next));
+    } catch {
+      /* kota */
+    }
+  };
+
+  const forgetAccount = (name: string) => {
+    const next = accounts.filter((a) => a !== name);
+    setAccounts(next);
+    try {
+      localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(next));
+    } catch {
+      /* kota */
+    }
+  };
+
+  const switchAccount = (name: string) => {
+    setNickname(name);
+    persist({ nickname: name });
   };
 
   const copyAddress = async () => {
@@ -254,6 +301,7 @@ export function App() {
       return;
     }
     persist({ nickname, versionId, memoryGb });
+    rememberAccount(nickname);
     setFailure(null);
     setSamples([]);
     setProgress({
@@ -412,11 +460,17 @@ export function App() {
                         <IconCopy size={13} />
                       </span>
                     </button>
-                    <div className="tele-cell">
-                      <span className="tele-label">durum</span>
-                      <span className={`tele-value ${status?.online ? 'is-online' : 'is-offline'}`}>
+                    <div className="tele-cell" title={status?.error ?? ''}>
+                      <span className="tele-label">sunucu durumu</span>
+                      <span className={`tele-value ${status?.online ? 'is-online' : statusUnknown ? 'is-unknown' : 'is-offline'}`}>
                         <i className="dot" />
-                        {statusLoading && !status ? 'sorgulanıyor' : status?.online ? 'çevrimiçi' : 'çevrimdışı'}
+                        {statusLoading && !status
+                          ? 'sorgulanıyor'
+                          : status?.online
+                            ? 'çevrimiçi'
+                            : statusUnknown
+                              ? 'sorgulanamadı'
+                              : 'kapalı'}
                       </span>
                     </div>
                     <div className="tele-cell">
@@ -485,16 +539,53 @@ export function App() {
                         id="nick"
                         value={nickname}
                         maxLength={16}
-                        placeholder="nicknamein"
+                        placeholder="nicknameini yaz"
                         autoComplete="off"
                         spellCheck={false}
+                        autoFocus={!nickname}
                         disabled={phase === 'running'}
+                        title="Minecraft hesabı gerekmez; bu isimle sunucuya girersin"
                         onChange={(e) => setNickname(e.target.value.replace(/[^A-Za-z0-9_]/g, ''))}
                         onBlur={() => persist({ nickname })}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' && canPlay && phase !== 'running') void start();
+                        }}
                       />
                       <span className="nick-count">{nickname.length}/16</span>
                     </div>
                     {nickname && !nicknameValid && <small className="hint bad">3-16 karakter · harf, rakam, alt çizgi</small>}
+                    {!nickname && <small className="hint">Hesap/şifre yok — bu isim oyunda görünecek, bir sonraki açılışta hatırlanır.</small>}
+                    <div className="accounts">
+                      {accounts.map((account) => (
+                        <button
+                          key={account}
+                          className={`account-chip ${account === nickname ? 'is-active' : ''}`}
+                          onClick={() => switchAccount(account)}
+                          title={`${account} ile oyna`}
+                        >
+                          {account}
+                          <span
+                            className="x"
+                            role="button"
+                            aria-label={`${account} hesabını kaldır`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              forgetAccount(account);
+                            }}
+                          >
+                            ×
+                          </span>
+                        </button>
+                      ))}
+                      {nicknameValid && !accounts.includes(nickname) && (
+                        <button className="account-add" onClick={() => rememberAccount(nickname)}>
+                          + {nickname} hesabını kaydet
+                        </button>
+                      )}
+                      {accounts.length === 0 && !nicknameValid && (
+                        <span className="accounts-empty">alt hesap yok — nickname yaz, kaydet, tek tıkla geç</span>
+                      )}
+                    </div>
                   </div>
 
                   <div className="field-block">
@@ -673,6 +764,36 @@ export function App() {
                     ))}
                   </select>
                 </div>
+              </div>
+
+              <div className="settings-block">
+                <div className="settings-title">hesaplar</div>
+                <div className="settings-row">
+                  <div>
+                    <strong>Kayıtlı nickname'ler</strong>
+                    <em>Alt hesaplar arasında tek tıkla geç; şifre yok, isim yeterli.</em>
+                  </div>
+                  <button className="btn btn-ghost" onClick={() => rememberAccount(nickname)} disabled={!nicknameValid}>
+                    + mevcut nickname'i kaydet
+                  </button>
+                </div>
+                {accounts.length === 0 && <div className="settings-row"><em>Henüz kayıtlı hesap yok.</em></div>}
+                {accounts.map((account) => (
+                  <div className="settings-row" key={account}>
+                    <div>
+                      <strong>{account}</strong>
+                      <em>{account === nickname ? 'şu an seçili' : 'kullanmak için seç'}</em>
+                    </div>
+                    <span style={{ display: 'flex', gap: 6 }}>
+                      <button className="btn btn-ghost" onClick={() => switchAccount(account)} disabled={account === nickname}>
+                        Seç
+                      </button>
+                      <button className="btn btn-ghost" onClick={() => forgetAccount(account)}>
+                        <IconTrash size={14} />
+                      </button>
+                    </span>
+                  </div>
+                ))}
               </div>
 
               <div className="settings-block">

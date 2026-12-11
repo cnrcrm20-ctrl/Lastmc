@@ -11,3 +11,6 @@ logs/
 *.tsbuildinfo
 coverage/
 keys/
+
+# GitHub Pages çıktısı (workflow üretir)
+site/

@@ -10,6 +10,8 @@ import { BrandingSection } from './sections/BrandingSection';
 import { ReleasesSection } from './sections/ReleasesSection';
 import { DatabaseSection } from './sections/DatabaseSection';
 import { SetupSection } from './sections/SetupSection';
+import { DataModelSection } from './sections/DataModelSection';
+import { DEMO } from './demo';
 
 export type PanelKind = 'owner' | 'customer';
 
@@ -24,6 +26,7 @@ const TABS: Record<PanelKind, { id: string; label: string }[]> = {
     { id: 'releases', label: 'Yayınlar' },
     { id: 'database', label: 'Veritabanı' },
     { id: 'setup', label: 'Kurulum' },
+    { id: 'data', label: 'Veri Modeli' },
   ],
   customer: [
     { id: 'general', label: 'Genel' },
@@ -218,7 +221,13 @@ function Shell({ panel }: { panel: PanelKind }) {
         </header>
 
         {error && <div className="banner banner-err">{error}</div>}
-        {overview?.environment.devStorage && (
+        {DEMO && (
+          <div className="banner banner-warn">
+            DEMO — GitHub Pages statik sürüm. Giriş şifresi serbest (en az 4 karakter); değişiklikler yalnızca bu
+            tarayıcıda saklanır, gerçek MySQL/API çalışmaz.
+          </div>
+        )}
+        {overview?.environment.devStorage && !DEMO && (
           <div className="banner banner-warn">
             Dosya deposu etkin: bu yalnızca yerel önizleme içindir. Üretimde <code>STORAGE_DRIVER=mysql</code> kullanın.
           </div>
@@ -245,6 +254,7 @@ function Shell({ panel }: { panel: PanelKind }) {
             {activeTab === 'releases' && panel === 'owner' && <ReleasesSection overview={overview} onChange={setOverview} />}
             {activeTab === 'database' && <DatabaseSection overview={overview} onChange={setOverview} />}
             {activeTab === 'setup' && panel === 'owner' && <SetupSection overview={overview} />}
+            {activeTab === 'data' && panel === 'owner' && <DataModelSection />}
           </div>
         )}
       </main>

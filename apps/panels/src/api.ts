@@ -1,4 +1,8 @@
 /** Panel HTTP katmanı: hata zarflarını tek yerde çözer, CSRF başlığını ekler. */
+import { installDemoApi } from './demo';
+
+// github.io / ?demo=1 → fetch'i localStorage tabanlı demo API'ye yönlendir.
+installDemoApi();
 
 export class PanelApiError extends Error {
   readonly code: string;

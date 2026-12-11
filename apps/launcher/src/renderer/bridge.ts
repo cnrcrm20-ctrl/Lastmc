@@ -157,13 +157,31 @@ const FALLBACK_CONFIG: LaunchConfig = {
   updatedAt: new Date().toISOString(),
 };
 
-const PREVIEW_SETTINGS: LocalSettings = { nickname: 'Oyuncu', versionId: '1.21.11', memoryGb: 4, javaPath: null };
+const PREVIEW_SETTINGS: LocalSettings = { nickname: '', versionId: '1.21.11', memoryGb: 4, javaPath: null };
+
+/** Son kullanılan nickname tarayıcıda hatırlanır (gerçek launcher'da electron-store). */
+const NICK_KEY = 'lastmc.preview.nickname';
+const readNick = (): string => {
+  try {
+    return localStorage.getItem(NICK_KEY) ?? '';
+  } catch {
+    return '';
+  }
+};
+const writeNick = (value: string) => {
+  try {
+    if (value) localStorage.setItem(NICK_KEY, value);
+    else localStorage.removeItem(NICK_KEY);
+  } catch {
+    /* gizli mod */
+  }
+};
 
 function createPreviewBridge(): Bridge {
   const progressListeners = new Set<(update: ProgressUpdate) => void>();
   const updateListeners = new Set<(u: { received: number; total: number; bytesPerSecond: number }) => void>();
   const exitListeners = new Set<() => void>();
-  let settings = { ...PREVIEW_SETTINGS };
+  let settings = { ...PREVIEW_SETTINGS, nickname: readNick() };
   let cancelled = false;
 
   const emit = (update: ProgressUpdate) => progressListeners.forEach((l) => l(update));
@@ -252,6 +270,7 @@ function createPreviewBridge(): Bridge {
     getSettings: async () => settings,
     saveSettings: async (patch) => {
       settings = { ...settings, ...patch };
+      if (typeof patch.nickname === 'string') writeNick(patch.nickname);
       return settings;
     },
 
