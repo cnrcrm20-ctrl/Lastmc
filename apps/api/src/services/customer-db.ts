@@ -76,6 +76,7 @@ export class CustomerDbService {
         password,
         database,
         connectTimeout: 8000,
+        allowPublicKeyRetrieval: true,
         ssl: (candidate?.ssl ?? stored.ssl) ? { rejectUnauthorized: false } : undefined,
       });
       const [rows] = await conn.query<mysql.RowDataPacket[]>('SELECT VERSION() AS v');

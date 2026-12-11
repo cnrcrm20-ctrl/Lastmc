@@ -39,6 +39,8 @@ export class MySqlStore implements DocumentStore {
       timezone: 'Z',
       namedPlaceholders: false,
       multipleStatements: false,
+      // MySQL 8+ varsayılanı caching_sha2_password; TLS'siz bağlantıda RSA anahtarı gerekir.
+      allowPublicKeyRetrieval: true,
     });
     const conn = await this.pool.getConnection();
     try {
