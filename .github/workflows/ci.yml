@@ -50,10 +50,11 @@ jobs:
         run: |
           set -o pipefail
           STORAGE_DRIVER=mysql MYSQL_TABLE_PREFIX=lastmc_ci_ node tests/api-integration.mjs 2>&1 | tee /tmp/mysql-test.log
-      - name: MySQL test kaydı
+      - name: MySQL hata özeti
         if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: mysql-test-log
-          path: /tmp/mysql-test.log
-          if-no-files-found: ignore
+        run: |
+          echo "----- MySQL test son 40 satır -----"
+          tail -40 /tmp/mysql-test.log || true
+          grep -E "✗|Hata|hata|error|Error" /tmp/mysql-test.log | head -8 | while IFS= read -r line; do
+            echo "::error title=mysql-test::${line//$'\n'/ }"
+          done
