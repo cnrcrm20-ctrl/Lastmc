@@ -1,0 +1,33 @@
+{
+  "name": "@lastmc/launcher",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LastMC Launcher (Electron)",
+  "author": "LastMC",
+  "type": "module",
+  "main": "dist-electron/main.cjs",
+  "scripts": {
+    "build": "npm run build:renderer && npm run build:electron",
+    "build:renderer": "vite build",
+    "build:electron": "node ../../scripts/build-electron.mjs",
+    "start": "electron .",
+    "dist": "electron-builder --win --config electron-builder.yml"
+  },
+  "dependencies": {
+    "@lastmc/config-client": "*",
+    "@lastmc/contracts": "*",
+    "@lastmc/mc-engine": "*",
+    "@lastmc/shared": "*",
+    "@lastmc/update-client": "*",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0",
+    "vite": "8.4.2"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "name": "lastmc",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LastMC Launcher + y\u00f6netim altyap\u0131s\u0131 (launcher, backend API, owner/customer panelleri)",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env --watch --import tsx apps/api/src/index.ts",
+    "start": "node --env-file-if-exists=.env --import tsx apps/api/src/index.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "build": "npm run build:panels && npm run build:launcher",
+    "build:panels": "npm run build -w @lastmc/panels",
+    "build:launcher": "npm run build -w @lastmc/launcher",
+    "dist": "npm run build && npm run dist -w @lastmc/launcher",
+    "release": "tsx tools/release/release.ts",
+    "keys:generate": "tsx tools/release/keys.ts",
+    "hash:password": "tsx tools/release/hash-password.ts",
+    "test:api": "node tests/api-integration.mjs",
+    "test:renderer": "node tests/renderer-smoke.mjs",
+    "test:all": "npm run typecheck && npx vitest run && npm run test:renderer && STORAGE_DRIVER=file npm run test:api"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "esbuild": "^0.28.2",
+    "jsdom": "^31.2.0",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

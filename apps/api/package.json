@@ -1,0 +1,23 @@
+{
+  "name": "@lastmc/api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "dev": "node --env-file-if-exists=../../.env --watch --import tsx src/index.ts",
+    "start": "node --env-file-if-exists=../../.env --import tsx src/index.ts"
+  },
+  "dependencies": {
+    "@fastify/cookie": "11.1.5",
+    "@fastify/helmet": "13.2.1",
+    "@fastify/multipart": "10.1.9",
+    "@fastify/rate-limit": "11.3.0",
+    "@fastify/static": "11.0.0",
+    "@lastmc/contracts": "*",
+    "@lastmc/shared": "*",
+    "fastify": "5.12.9",
+    "mysql2": "3.26.6",
+    "zod": "^4.6.7"
+  }
+}

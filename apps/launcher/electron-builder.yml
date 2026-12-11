@@ -1,0 +1,43 @@
+appId: com.lastmc.launcher
+productName: LastMC
+copyright: Copyright © 2026 LastMC
+
+directories:
+  output: release
+  buildResources: build
+
+# Yalnızca üretim dosyaları paketlenir; kaynak kod, test ve harita dosyaları dağıtılmaz.
+files:
+  - dist-electron/**/*
+  - dist/renderer/**/*
+  - package.json
+  - '!**/*.map'
+  - '!**/*.ts'
+  - '!**/*.tsx'
+  - '!**/node_modules/**/{test,__tests__,tests,example,examples,docs,doc}/**'
+  - '!**/node_modules/**/*.{md,markdown,ts,map}'
+
+asar: true
+asarUnpack:
+  - dist/renderer/**/*
+
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: build/icon.ico
+  artifactName: LastMC-Setup-${version}.${ext}
+  # Authenticode imzası: sertifika varsa CI'da signtool ile uygulanır.
+  signAndEditExecutable: true
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowElevation: true
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: LastMC
+  deleteAppDataOnUninstall: false
+  include: build/installer.nsh

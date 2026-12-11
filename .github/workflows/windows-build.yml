@@ -1,0 +1,62 @@
+name: Windows EXE
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Sürüm (örn. 1.0.1)'
+        required: false
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Sürüm ayarla
+        shell: pwsh
+        run: |
+          $v = "${{ github.event.inputs.version }}"
+          if (-not $v) { $v = "${{ github.ref_name }}" -replace '^v','' }
+          if ($v) {
+            node -e "const f='apps/launcher/package.json';const p=require('./'+f);p.version='$v';require('fs').writeFileSync(f,JSON.stringify(p,null,2))"
+            node -e "const f='package.json';const p=require('./'+f);p.version='$v';require('fs').writeFileSync(f,JSON.stringify(p,null,2))"
+          }
+
+      - name: Build
+        run: npm run build
+
+      - name: EXE oluştur
+        run: npm run dist -w @lastmc/launcher
+        env:
+          # Authenticode (opsiyonel): sertifika secret'ları eklenirse imzalanır.
+          CSC_LINK: ${{ secrets.WINDOWS_CERT_PFX_BASE64 }}
+          CSC_KEY_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
+
+      - name: SHA256 + artifact
+        shell: pwsh
+        run: |
+          Get-ChildItem apps/launcher/release/*.exe | ForEach-Object {
+            $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
+            "$($_.Name)  sha256=$hash" | Tee-Object -FilePath apps/launcher/release/SHA256SUMS.txt -Append
+          }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LastMC-windows
+          path: |
+            apps/launcher/release/*.exe
+            apps/launcher/release/SHA256SUMS.txt
+
+      - name: Özet
+        shell: pwsh
+        run: Get-Content apps/launcher/release/SHA256SUMS.txt
