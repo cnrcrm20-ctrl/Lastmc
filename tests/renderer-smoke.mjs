@@ -82,3 +82,5 @@ if (failed > 0) {
   process.exit(1);
 }
 console.log('\nTüm renderer smoke testleri geçti.');
+// Embers canvas'ı jsdom'da sonsuz rAF zamanlayıcısı bırakır; süreci açıkça kapat.
+process.exit(0);

@@ -35,6 +35,8 @@ jobs:
         env:
           OWNER_PANEL_SLUG: ${{ secrets.OWNER_PANEL_SLUG || 'yonetim-9f4c2a' }}
       - uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
