@@ -11,6 +11,7 @@ import { ReleasesSection } from './sections/ReleasesSection';
 import { DatabaseSection } from './sections/DatabaseSection';
 import { SetupSection } from './sections/SetupSection';
 import { DataModelSection } from './sections/DataModelSection';
+import { RanksSection, StoreSection } from './sections/CommerceSections';
 import { DEMO } from './demo';
 
 export type PanelKind = 'owner' | 'customer';
@@ -27,6 +28,8 @@ const TABS: Record<PanelKind, { id: string; label: string }[]> = {
     { id: 'database', label: 'Veritabanı' },
     { id: 'setup', label: 'Kurulum' },
     { id: 'data', label: 'Veri Modeli' },
+    { id: 'ranks', label: 'Rütbeler' },
+    { id: 'store', label: 'Mağaza' },
   ],
   customer: [
     { id: 'general', label: 'Genel' },
@@ -255,6 +258,8 @@ function Shell({ panel }: { panel: PanelKind }) {
             {activeTab === 'database' && <DatabaseSection overview={overview} onChange={setOverview} />}
             {activeTab === 'setup' && panel === 'owner' && <SetupSection overview={overview} />}
             {activeTab === 'data' && panel === 'owner' && <DataModelSection />}
+            {activeTab === 'ranks' && panel === 'owner' && <RanksSection overview={overview} onChange={setOverview} />}
+            {activeTab === 'store' && panel === 'owner' && <StoreSection overview={overview} onChange={setOverview} />}
           </div>
         )}
       </main>

@@ -19,8 +19,52 @@ import {
   type VersionEntry,
 } from '@lastmc/contracts';
 import { nowIso, type Logger } from '@lastmc/shared';
+import { z } from 'zod';
 import type { ApiEnv } from '../env';
 import type { DocumentStore } from '../store';
+
+export interface Rank {
+  id: string;
+  name: string;
+  color: string;
+  priority: number;
+  permissions: string[];
+  active: boolean;
+}
+
+export interface StoreItem {
+  id: string;
+  name: string;
+  description: string;
+  price: number;
+  currency: 'TRY' | 'token';
+  rankId: string | null;
+  durationDays: number | null;
+  active: boolean;
+}
+
+const RankSchema = z.object({
+  id: z.string().min(1).max(40).regex(/^[a-z0-9_-]+$/),
+  name: z.string().min(1).max(40),
+  color: z.string().regex(/^#[0-9a-fA-F]{6}$/).default('#ff5c1a'),
+  priority: z.number().int().min(0).max(1000).default(0),
+  permissions: z.array(z.string().max(40)).max(50).default([]),
+  active: z.boolean().default(true),
+});
+
+const StoreItemSchema = z.object({
+  id: z.string().min(1).max(40).regex(/^[a-z0-9_-]+$/),
+  name: z.string().min(1).max(60),
+  description: z.string().max(300).default(''),
+  price: z.number().min(0).max(100000),
+  currency: z.enum(['TRY', 'token']).default('TRY'),
+  rankId: z.string().max(40).nullable().default(null),
+  durationDays: z.number().int().min(0).max(3650).nullable().default(null),
+  active: z.boolean().default(true),
+});
+
+const RanksSchema = z.array(RankSchema).max(100);
+const StoreSchema = z.array(StoreItemSchema).max(200);
 
 export interface SaveSettingsResult {
   settings: Settings;
@@ -50,6 +94,58 @@ export class SettingsService {
       return { ...DEFAULT_SETTINGS };
     }
     return parsed.data;
+  }
+
+  /** Rütbeler — işletme verisi (Supabase `lastmc_documents` içinde 'ranks'). */
+  async getRanks(): Promise<Rank[]> {
+    const doc = await this.store.getDoc<unknown>('ranks').catch(() => null);
+    if (!doc) return [];
+    const parsed = RanksSchema.safeParse(doc.value);
+    if (!parsed.success) {
+      this.log.warn('Rütbe verisi geçersiz, boş liste dönüldü');
+      return [];
+    }
+    return parsed.data;
+  }
+
+  async saveRanks(body: Record<string, unknown>): Promise<Rank[]> {
+    const parsed = RanksSchema.safeParse(body.ranks);
+    if (!parsed.success) {
+      const detail = parsed.error.issues.map((i) => `${i.path.join('.') || 'rütbe'}: ${i.message}`).join('; ');
+      throw Object.assign(new Error(detail), { code: 'validation_failed' });
+    }
+    const unique = new Map(parsed.data.map((r) => [r.id, r]));
+    const ranks = [...unique.values()].sort((a, b) => b.priority - a.priority);
+    await this.store.putDoc('ranks', ranks);
+    return ranks;
+  }
+
+  /** Mağaza ürünleri — 'storeItems' dokümanı. */
+  async getStoreItems(): Promise<StoreItem[]> {
+    const doc = await this.store.getDoc<unknown>('storeItems').catch(() => null);
+    if (!doc) return [];
+    const parsed = StoreSchema.safeParse(doc.value);
+    if (!parsed.success) {
+      this.log.warn('Mağaza verisi geçersiz, boş liste dönüldü');
+      return [];
+    }
+    return parsed.data;
+  }
+
+  async saveStoreItems(body: Record<string, unknown>): Promise<StoreItem[]> {
+    const parsed = StoreSchema.safeParse(body.items);
+    if (!parsed.success) {
+      const detail = parsed.error.issues.map((i) => `${i.path.join('.') || 'ürün'}: ${i.message}`).join('; ');
+      throw Object.assign(new Error(detail), { code: 'validation_failed' });
+    }
+    const ranks = await this.getRanks();
+    const rankIds = new Set(ranks.map((r) => r.id));
+    const items = parsed.data.map((item) => ({
+      ...item,
+      rankId: item.rankId && rankIds.has(item.rankId) ? item.rankId : null,
+    }));
+    await this.store.putDoc('storeItems', items);
+    return items;
   }
 
   async saveSettings(patch: Record<string, unknown>, scope: PanelScope): Promise<SaveSettingsResult> {

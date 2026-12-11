@@ -56,6 +56,8 @@ export async function adminRoutes(app: FastifyInstance, ctx: AppContext) {
     }
 
     const releases = session.scope === 'owner' ? await ctx.releases.list() : [];
+    const ranks = session.scope === 'owner' ? await ctx.settings.getRanks() : [];
+    const storeItems = session.scope === 'owner' ? await ctx.settings.getStoreItems() : [];
 
     return ok(reply, {
       panel: session.scope,
@@ -65,6 +67,8 @@ export async function adminRoutes(app: FastifyInstance, ctx: AppContext) {
       resourcePack,
       customerDb,
       releases,
+      ranks,
+      storeItems,
       capabilities: {
         editableSettings: session.scope === 'owner' ? Object.keys(settings) : [...CUSTOMER_EDITABLE_SETTINGS],
         canManageReleases: session.scope === 'owner',
@@ -82,6 +86,22 @@ export async function adminRoutes(app: FastifyInstance, ctx: AppContext) {
         serverTime: nowIso(),
       },
     });
+  });
+
+  // ── Rütbeler (owner) ──────────────────────────────────────
+  app.put('/api/v1/admin/ranks', async (req, reply) => {
+    const session = requireOwner(ctx, req);
+    const ranks = await ctx.settings.saveRanks((req.body ?? {}) as Record<string, unknown>);
+    await ctx.audit.record(session.scope, 'admin.ranks', { count: ranks.length }, clientIp(req));
+    return ok(reply, { ranks });
+  });
+
+  // ── Mağaza ürünleri (owner) ───────────────────────────────
+  app.put('/api/v1/admin/store', async (req, reply) => {
+    const session = requireOwner(ctx, req);
+    const storeItems = await ctx.settings.saveStoreItems((req.body ?? {}) as Record<string, unknown>);
+    await ctx.audit.record(session.scope, 'admin.store', { count: storeItems.length }, clientIp(req));
+    return ok(reply, { storeItems });
   });
 
   // ── Ayarlar ───────────────────────────────────────────────

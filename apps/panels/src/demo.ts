@@ -20,6 +20,8 @@ interface DemoState {
   releases: Array<Record<string, unknown>>;
   customerDb: Record<string, unknown>;
   setupApplied: string[];
+  ranks: Array<Record<string, unknown>>;
+  storeItems: Array<Record<string, unknown>>;
 }
 
 const now = () => new Date().toISOString();
@@ -106,6 +108,13 @@ function seed(): DemoState {
       hasPassword: false,
     },
     setupApplied: ['001_documents', '002_releases', '003_audit', '004_media'],
+    ranks: [
+      { id: 'vip', name: 'VIP', color: '#ff5c1a', priority: 10, permissions: ['gens.pvp', 'kit.vip'], active: true },
+      { id: 'mvp', name: 'MVP', color: '#ffb020', priority: 20, permissions: ['gens.pvp', 'kit.mvp', 'fly'], active: true },
+    ],
+    storeItems: [
+      { id: 'vip-30', name: 'VIP 30 gün', description: 'VIP rütbesi, 30 gün', price: 99, currency: 'TRY', rankId: 'vip', durationDays: 30, active: true },
+    ],
   };
 }
 
@@ -236,6 +245,17 @@ async function route(input: RequestInfo | URL, init?: RequestInit): Promise<Resp
     state.settings = { ...state.settings, ...patch };
     save(state);
     return json({ settings: state.settings, changed: Object.keys(patch) });
+  }
+
+  if (path === '/api/v1/admin/ranks' && method === 'PUT') {
+    state.ranks = (body.ranks as Array<Record<string, unknown>>) ?? state.ranks;
+    save(state);
+    return json({ ranks: state.ranks });
+  }
+  if (path === '/api/v1/admin/store' && method === 'PUT') {
+    state.storeItems = (body.items as Array<Record<string, unknown>>) ?? state.storeItems;
+    save(state);
+    return json({ storeItems: state.storeItems });
   }
 
   if (path === '/api/v1/admin/versions' && method === 'PUT') {
