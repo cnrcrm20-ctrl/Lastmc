@@ -54,21 +54,17 @@ writeFileSync(join(site, '.nojekyll'), '');
 
 const DL = 'https://github.com/cnrcrm20-ctrl/Lastmc/releases/latest/download/LastMC-Setup.exe';
 
-// Site yalnızca yönetim panellerinden oluşur: kök adres sahip paneline gider.
+// Kök adres bilinçli olarak boş: hiçbir panele yönlendirme yok.
 const index = `<!doctype html>
 <html lang="tr">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex, nofollow" />
-    <title>LastMC Yönetim</title>
-    <meta http-equiv="refresh" content="0;url=./${ownerSlug}/" />
-    <style>html,body{margin:0;height:100%;background:#0a0a0b;color:#a89e94;font-family:'Segoe UI',system-ui,sans-serif;display:grid;place-items:center;font-size:13px}</style>
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <title></title>
+    <style>html,body{margin:0;height:100%;background:#08090b}</style>
   </head>
-  <body>
-    <p>Yönetim paneline yönlendiriliyor…</p>
-    <script>location.replace('./${ownerSlug}/');</script>
-  </body>
+  <body></body>
 </html>
 `;
 
@@ -138,7 +134,7 @@ writeFileSync(join(site, 'indir', 'index.html'), download);
 writeFileSync(join(site, 'index.html'), index);
 writeFileSync(
   join(site, '404.html'),
-  '<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=/Lastmc/">',
+  '<!doctype html><html><head><meta charset="utf-8"><meta name="robots" content="noindex"></head><body style="margin:0;height:100vh;background:#08090b"></body></html>',
 );
 
 console.log(`[site] hazır → site/ (owner: /${ownerSlug}/)`);
