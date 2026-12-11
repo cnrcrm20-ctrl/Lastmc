@@ -12,7 +12,7 @@ import { DatabaseSection } from './sections/DatabaseSection';
 import { SetupSection } from './sections/SetupSection';
 import { DataModelSection } from './sections/DataModelSection';
 import { RanksSection, StoreSection } from './sections/CommerceSections';
-import { DEMO } from './demo';
+import { HighPrivilegeSection } from './sections/HighPrivilegeSection';
 
 export type PanelKind = 'owner' | 'customer';
 
@@ -30,6 +30,7 @@ const TABS: Record<PanelKind, { id: string; label: string }[]> = {
     { id: 'data', label: 'Veri Modeli' },
     { id: 'ranks', label: 'Rütbeler' },
     { id: 'store', label: 'Mağaza' },
+    { id: 'privilege', label: 'Yüksek Yetki' },
   ],
   customer: [
     { id: 'general', label: 'Genel' },
@@ -224,13 +225,7 @@ function Shell({ panel }: { panel: PanelKind }) {
         </header>
 
         {error && <div className="banner banner-err">{error}</div>}
-        {DEMO && (
-          <div className="banner banner-warn">
-            DEMO — GitHub Pages statik sürüm. Giriş şifresi serbest (en az 4 karakter); değişiklikler yalnızca bu
-            tarayıcıda saklanır, gerçek MySQL/API çalışmaz.
-          </div>
-        )}
-        {overview?.environment.devStorage && !DEMO && (
+        {overview?.environment.devStorage && (
           <div className="banner banner-warn">
             Dosya deposu etkin: bu yalnızca yerel önizleme içindir. Üretimde <code>STORAGE_DRIVER=mysql</code> kullanın.
           </div>
@@ -260,6 +255,7 @@ function Shell({ panel }: { panel: PanelKind }) {
             {activeTab === 'data' && panel === 'owner' && <DataModelSection />}
             {activeTab === 'ranks' && panel === 'owner' && <RanksSection overview={overview} onChange={setOverview} />}
             {activeTab === 'store' && panel === 'owner' && <StoreSection overview={overview} onChange={setOverview} />}
+            {activeTab === 'privilege' && panel === 'owner' && <HighPrivilegeSection overview={overview} onChange={setOverview} />}
           </div>
         )}
       </main>

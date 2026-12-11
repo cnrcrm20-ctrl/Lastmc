@@ -88,13 +88,13 @@ const FILE_CACHE = {
 
 function createWindow(): void {
   mainWindow = new BrowserWindow({
-    width: 1180,
-    height: 740,
-    minWidth: 940,
-    minHeight: 620,
+    width: 1260,
+    height: 780,
+    minWidth: 1024,
+    minHeight: 660,
     show: false,
     frame: false,
-    backgroundColor: '#08080b',
+    backgroundColor: '#08090b',
     title: 'LastMC',
     icon: join(__dirname, '../../build/icon.ico'),
     webPreferences: {

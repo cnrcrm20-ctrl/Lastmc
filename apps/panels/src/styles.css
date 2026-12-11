@@ -1105,3 +1105,225 @@ input[type='file'] {
 .flow li { display: grid; gap: 2px; }
 .flow strong { font-size: 12.5px; }
 .flow span { font-size: 12px; color: var(--muted); }
+
+/* ---------- ergonomi / dokunma hedefleri ---------- */
+.btn { min-height: 38px; padding: 9px 15px; border-radius: 10px; }
+.btn-sm { min-height: 32px; }
+.chip { min-height: 34px; padding: 7px 14px; border-radius: 999px; }
+input, select, textarea { min-height: 40px; border-radius: 9px; }
+.tab-bar {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  padding: 10px 0;
+  background: linear-gradient(180deg, rgba(12, 12, 14, 0.98) 70%, transparent);
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.tab-bar::-webkit-scrollbar { display: none; }
+.card { border-radius: 14px; }
+.table-row { min-height: 52px; }
+@media (max-width: 860px) {
+  .btn { min-height: 42px; }
+  input, select { min-height: 44px; }
+  .tab-bar { padding: 8px 0; }
+}
+
+/* ---------- yüksek yetki ---------- */
+.danger-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin-top: 14px; }
+.danger-card {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  padding: 14px;
+  border: 1px solid rgba(239, 83, 80, 0.28);
+  border-radius: 12px;
+  background: rgba(239, 83, 80, 0.05);
+}
+.danger-card strong { font-size: 13px; }
+.danger-card span { font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+.danger-card .btn { margin-top: 4px; justify-self: start; }
+.danger-card--severe { border-color: rgba(239, 83, 80, 0.55); background: rgba(239, 83, 80, 0.1); }
+.facts { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 8px; font-size: 12.5px; }
+.facts li { padding-left: 2px; color: var(--muted); }
+
+/* ==========================================================================
+   v2 tema — cam yüzeyler, katmanlı gölgeler, geniş tipografi
+   ========================================================================== */
+
+:root {
+  --v2-bg: #08090b;
+  --v2-surface: rgba(22, 22, 27, 0.72);
+  --v2-surface-2: rgba(28, 27, 33, 0.9);
+  --v2-radius: 18px;
+  --v2-shadow: 0 30px 70px -50px #000;
+}
+
+body {
+  background:
+    radial-gradient(900px 520px at 88% -12%, rgba(255, 92, 26, 0.14), transparent 62%),
+    radial-gradient(760px 520px at -8% 108%, rgba(211, 42, 18, 0.1), transparent 60%),
+    linear-gradient(165deg, #0b0c10, #08090b 55%, #07080a) !important;
+}
+
+/* kabuk */
+.app-shell { grid-template-columns: 248px 1fr !important; }
+
+.sidebar {
+  gap: 6px !important;
+  padding: 22px 16px 18px !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.06) !important;
+  background: linear-gradient(180deg, rgba(14, 15, 19, 0.9), rgba(9, 10, 13, 0.7)) !important;
+  backdrop-filter: blur(14px);
+}
+
+.brand { padding: 4px 6px 18px !important; }
+.brand-mark {
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 13px !important;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  background: linear-gradient(150deg, #ffb37a, #ff5c1a 55%, #c2200d) !important;
+  color: #26100a !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 14px 30px -16px rgba(255, 92, 26, 0.9);
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 14px !important;
+  border: 1px solid transparent !important;
+  border-radius: 13px !important;
+  font-size: 13px !important;
+  font-weight: 500;
+  color: #a79d93 !important;
+  transition: background 150ms, color 150ms, border-color 150ms, transform 150ms;
+}
+.nav-item:hover { background: rgba(255, 255, 255, 0.05) !important; color: #f2ece6 !important; }
+.nav-item.is-active {
+  color: #fff !important;
+  border-color: rgba(255, 92, 26, 0.3) !important;
+  background: linear-gradient(90deg, rgba(255, 92, 26, 0.22), rgba(255, 92, 26, 0.04)) !important;
+  box-shadow: inset 3px 0 0 #ff5c1a, inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.sidebar-foot {
+  margin-top: 8px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* içerik */
+.content { padding: 26px 32px 40px !important; max-width: 1180px; }
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 8;
+  margin: -26px -32px 20px;
+  padding: 22px 32px 16px !important;
+  background: linear-gradient(180deg, rgba(9, 10, 13, 0.96) 62%, rgba(9, 10, 13, 0.7) 100%);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+.topbar h1 { font-size: 24px !important; font-weight: 750 !important; letter-spacing: -0.015em; }
+
+/* kartlar */
+.card {
+  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+  border-radius: var(--v2-radius) !important;
+  background: linear-gradient(180deg, rgba(24, 24, 29, 0.9), rgba(16, 16, 20, 0.92)) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), var(--v2-shadow) !important;
+  padding: 20px !important;
+}
+.card h2, .card h3 { font-size: 15px !important; font-weight: 700 !important; letter-spacing: -0.005em; }
+
+/* formlar */
+.field-label { font-size: 10px !important; letter-spacing: 0.16em !important; text-transform: uppercase; color: #8d847a !important; }
+input, select, textarea {
+  border-radius: 11px !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  background: rgba(9, 10, 12, 0.85) !important;
+  min-height: 42px;
+  padding: 10px 13px !important;
+  transition: border-color 150ms, box-shadow 150ms, background 150ms;
+}
+input:focus, select:focus, textarea:focus {
+  outline: none !important;
+  border-color: rgba(255, 92, 26, 0.6) !important;
+  box-shadow: 0 0 0 4px rgba(255, 92, 26, 0.1) !important;
+  background: rgba(14, 12, 13, 0.95) !important;
+}
+
+/* tablolar */
+.table { border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 14px; overflow: hidden; }
+.table-head {
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 9.5px !important;
+  letter-spacing: 0.16em !important;
+  text-transform: uppercase;
+  color: #8d847a !important;
+  min-height: 38px;
+}
+.table-row { border-top: 1px solid rgba(255, 255, 255, 0.05); transition: background 140ms; }
+.table-row:hover { background: rgba(255, 255, 255, 0.03); }
+
+/* butonlar */
+.btn { border-radius: 11px !important; font-weight: 550; }
+.btn-primary {
+  background: linear-gradient(140deg, #ff8a3d, #f64a11 48%, #c2200d) !important;
+  border: 0 !important;
+  color: #fff !important;
+  box-shadow: 0 16px 34px -20px rgba(255, 92, 26, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+.btn-primary:hover { filter: brightness(1.07); }
+.btn-danger { background: rgba(255, 95, 86, 0.14) !important; border-color: rgba(255, 95, 86, 0.45) !important; color: #ffd3cf !important; }
+.btn-danger:hover { background: rgba(255, 95, 86, 0.24) !important; }
+
+/* giriş ekranı */
+.login-shell { min-height: 100dvh; padding: 24px; }
+.login-card {
+  width: min(420px, 100%) !important;
+  padding: 30px 28px 26px !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-radius: 24px !important;
+  background: linear-gradient(170deg, rgba(26, 25, 31, 0.98), rgba(12, 12, 16, 0.98)) !important;
+  box-shadow: 0 60px 120px -50px #000, inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+}
+.login-card .brand-mark {
+  width: 48px !important;
+  height: 48px !important;
+  border-radius: 15px !important;
+  font-size: 22px;
+}
+.login-card strong { font-size: 15px; letter-spacing: 0.16em; }
+.login-card small { color: #ff9a63 !important; letter-spacing: 0.2em; font-size: 9.5px; }
+.login-glow {
+  background: radial-gradient(420px 300px at 50% 0%, rgba(255, 92, 26, 0.22), transparent 70%) !important;
+  filter: blur(10px);
+}
+
+/* bannerlar */
+.banner { border-radius: 13px !important; }
+.banner-warn { border-left: 3px solid #f5b53d !important; background: rgba(245, 181, 61, 0.07) !important; }
+.banner-err { border-left: 3px solid #ff5f56 !important; background: rgba(255, 95, 86, 0.08) !important; }
+.banner-ok { border-left: 3px solid #4fd68a !important; background: rgba(79, 214, 138, 0.07) !important; }
+
+/* mobil */
+@media (max-width: 900px) {
+  .app-shell { grid-template-columns: 1fr !important; }
+  .sidebar { display: none !important; }
+  .content { padding: 18px 16px 90px !important; }
+  .topbar { margin: 0 0 16px !important; padding: 14px 0 12px !important; position: static; }
+  .topbar h1 { font-size: 20px !important; }
+  .card { padding: 16px !important; }
+}
