@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: lastmc
+          MYSQL_USER: lastmc
+          MYSQL_PASSWORD: lastmc
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+    env:
+      MYSQL_HOST: 127.0.0.1
+      MYSQL_PORT: 3306
+      MYSQL_USER: lastmc
+      MYSQL_PASSWORD: lastmc
+      MYSQL_DATABASE: lastmc
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Tip denetimi
+        run: npm run typecheck
+      - name: Birim testleri
+        run: npx vitest run
+      - name: Build (paneller + launcher renderer)
+        run: npm run build
+      - name: Renderer smoke testi
+        run: node tests/renderer-smoke.mjs
+      - name: API entegrasyon testi (dosya deposu)
+        run: STORAGE_DRIVER=file node tests/api-integration.mjs
+      - name: API entegrasyon testi (MySQL)
+        run: |
+          set -o pipefail
+          STORAGE_DRIVER=mysql MYSQL_TABLE_PREFIX=lastmc_ci_ node tests/api-integration.mjs 2>&1 | tee /tmp/mysql-test.log
+      - name: MySQL hata özeti
+        if: failure()
+        run: |
+          echo "----- MySQL test son 40 satır -----"
+          tail -40 /tmp/mysql-test.log || true
+          grep -E "✗|Hata|hata|error|Error" /tmp/mysql-test.log | head -8 | while IFS= read -r line; do
+            echo "::error title=mysql-test::${line//$'\n'/ }"
+          done

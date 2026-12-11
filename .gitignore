@@ -1,0 +1,16 @@
+node_modules/
+dist/
+dist-electron/
+release/
+storage/
+.env
+.env.local
+*.log
+logs/
+.DS_Store
+*.tsbuildinfo
+coverage/
+keys/
+
+# GitHub Pages çıktısı (workflow üretir)
+site/

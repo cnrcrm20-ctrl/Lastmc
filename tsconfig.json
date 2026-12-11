@@ -1,0 +1,36 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "forceConsistentCasingInFileNames": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "types": ["node"],
+    "baseUrl": ".",
+    "paths": {
+      "@lastmc/shared": ["packages/shared/src/index.ts"],
+      "@lastmc/shared/node": ["packages/shared/src/node.ts"],
+      "@lastmc/contracts": ["packages/contracts/src/index.ts"],
+      "@lastmc/config-client": ["packages/config-client/src/index.ts"],
+      "@lastmc/update-client": ["packages/update-client/src/index.ts"],
+      "@lastmc/mc-engine": ["packages/mc-engine/src/index.ts"],
+      "@lastmc/panel-ui": ["packages/panel-ui/src/index.ts"]
+    }
+  },
+  "include": [
+    "apps/**/*.ts",
+    "apps/**/*.tsx",
+    "packages/**/*.ts",
+    "packages/**/*.tsx",
+    "tools/**/*.ts",
+    "tests/**/*.ts"
+  ],
+  "exclude": ["node_modules", "**/dist/**", "**/dist-electron/**"]
+}

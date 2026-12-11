@@ -1,0 +1,20 @@
+# Yerel/geliştirme MySQL'i. Üretimde kendi MySQL sunucunuzu kullanın.
+# SQLite veya başka bir veritabanına geçiş YOKTUR.
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: lastmc-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root-local-only
+      MYSQL_DATABASE: lastmc
+      MYSQL_USER: lastmc
+      MYSQL_PASSWORD: lastmc-local
+    ports:
+      - "3306:3306"
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - lastmc-mysql-data:/var/lib/mysql
+
+volumes:
+  lastmc-mysql-data:
