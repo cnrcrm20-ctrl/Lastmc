@@ -31,6 +31,11 @@ export async function setupRoutes(app: FastifyInstance, ctx: AppContext) {
     return ok(reply, {
       storageDriver: ctx.store.driver,
       devStorage: ctx.store.driver === 'file',
+      supabase: {
+        url: ctx.env.supabase.url,
+        prefix: ctx.env.supabase.tablePrefix,
+        configured: Boolean(ctx.env.supabase.url && ctx.env.supabase.serviceKey),
+      },
       mysql: {
         host: `${ctx.env.mysql.host}:${ctx.env.mysql.port}`,
         database: ctx.env.mysql.database,

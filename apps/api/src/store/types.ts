@@ -18,7 +18,7 @@ export interface AuditRecord {
 }
 
 export interface DocumentStore {
-  readonly driver: 'mysql' | 'file';
+  readonly driver: 'supabase' | 'mysql' | 'file';
   readonly tablePrefix: string;
   init(): Promise<void>;
   getDoc<T>(key: DocKey): Promise<StoredDoc<T> | null>;

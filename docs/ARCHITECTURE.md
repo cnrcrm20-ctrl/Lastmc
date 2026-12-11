@@ -128,3 +128,11 @@ olduğu iddia edilmez.
 `INFO / WARNING / ERROR / DEBUG` seviyeleri, ISO tarih damgası, gizli anahtar maskeleme
 (`password`, `token`, `secret`, `signature`, `session`…). Launcher günlükleri
 `%APPDATA%/LastMC/logs/`, API günlükleri servis stdout'una (journald) yazılır.
+
+
+## Depolama: Supabase (işletme) + müşteri MySQL (ayrı)
+
+- **Bizim tarafımız:** Supabase PostgreSQL, `lastmc_` ön ekli tablolar (`documents`, `releases`, `audit`, `media`, `migrations`). Erişim yalnızca sunucudaki `SUPABASE_SERVICE_KEY` ile; RLS açık olduğu için publishable/anon anahtar hiçbir satırı okuyamaz.
+- **Müşterinin tarafı:** kendi MySQL sunucusu. Launcher/panel bu bağlantıyı yalnızca nickname doğrulaması için `SELECT` amacıyla kullanır, asla yazmaz.
+- `STORAGE_DRIVER=supabase | mysql | file`. Sessiz geri dönüş yoktur; yanlış yapılandırma açık hata verir.
+- Şema: `supabase/schema.sql`. PostgREST DDL çalıştırmadığı için tablolar SQL editöründe bir kez oluşturulur; API açılışta varlığını doğrular ve eksikse anlaşılır hata verir.

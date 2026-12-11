@@ -1,6 +1,7 @@
 import type { ApiEnv } from '../env';
 import { FileStore } from './file';
 import { MySqlStore } from './mysql';
+import { SupabaseStore } from './supabase';
 import type { DocumentStore } from './types';
 
 export type { DocumentStore } from './types';
@@ -11,7 +12,8 @@ export type { DocumentStore } from './types';
  */
 export function createStore(env: ApiEnv): DocumentStore {
   if (env.storageDriver === 'file') return new FileStore(env.uploadDir);
+  if (env.storageDriver === 'supabase') return new SupabaseStore(env.supabase);
   return new MySqlStore(env.mysql);
 }
 
-export { MySqlStore, FileStore };
+export { MySqlStore, FileStore, SupabaseStore };

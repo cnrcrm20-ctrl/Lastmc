@@ -10,14 +10,14 @@ const TABLES: Array<{ table: string; holds: string; appears: string; state: 'akt
   { table: 'lastmc_releases', holds: 'EXE sürümleri, SHA256, imza, yayın durumu', appears: 'Launcher güncelleme şeridi + Yayınlar sekmesi', state: 'aktif' },
   { table: 'lastmc_media', holds: 'Yüklenen görseller / EXE dosyaları (meta)', appears: 'Duyuru kartları, logo, /media/ çıktısı', state: 'aktif' },
   { table: 'lastmc_audit', holds: 'Müşteri paneli işlem kayıtları', appears: 'Yalnızca backend logu (arayüzde gösterilmez)', state: 'aktif' },
-  { table: 'lastmc_ranks', holds: 'Rütbe adı, renk, öncelik, izinler', appears: 'Mağaza + oyuncu profili (planlı modül)', state: 'planlı' },
+  { table: 'lastmc_ranks (Supabase)', holds: 'Rütbe adı, renk, öncelik, izinler', appears: 'Mağaza + oyuncu profili (planlı modül)', state: 'planlı' },
   { table: 'lastmc_store_items', holds: 'Mağaza ürünleri, fiyat, süre, rütbe bağlantısı', appears: 'Mağaza sekmesi (planlı modül)', state: 'planlı' },
 ];
 
 const FLOW: Array<{ step: string; detail: string }> = [
   { step: '1 · Panel', detail: 'Müşteri panelinde bir alanı kaydedersin (ör. duyuru veya sunucu adresi).' },
   { step: '2 · API', detail: 'İstek doğrulanır, yetki kontrol edilir, audit kaydı yazılır.' },
-  { step: '3 · MySQL', detail: 'Veri lastmc_ ön ekli tabloya yazılır. Şifre asla geri dönmez.' },
+  { step: '3 · Supabase', detail: 'Veri lastmc_ ön ekli PostgreSQL tablosuna yazılır (RLS açık, service_role). Şifre asla geri dönmez.' },
   { step: '4 · Config', detail: 'Launcher /api/v1/config çeker; 24 saat önbellek, sonra tazeler.' },
   { step: '5 · Ekran', detail: 'Duyuru kartı, sürüm listesi veya sunucu adresi launcherda güncellenir.' },
 ];
@@ -27,7 +27,7 @@ export function DataModelSection() {
     <div className="stack">
       <Card
         title="Veri modeli"
-        subtitle="Hangi içerik nerede duruyor? MySQL'e bağlandığında kaydettiğin her şey şu tablolara gider."
+        subtitle="İşletme verisi Supabase (PostgreSQL) üzerinde; müşterinin kendi MySQL'i yalnızca nickname doğrulaması için ayrı durur."
       >
         <div className="table-wrap">
           <table className="data-table">
@@ -71,9 +71,10 @@ export function DataModelSection() {
         subtitle="Bu iki modül henüz kodlanmadı; yerleri ve tabloları şimdiden sabit."
       >
         <p className="muted">
-          Rütbeler <code>lastmc_ranks</code> tablosunda duracak (ad, renk, öncelik, izin listesi). Mağaza ürünleri{' '}
-          <code>lastmc_store_items</code> içinde tutulacak ve satın alma sonucu rütbeyi oyuncuya bağlayacak. Panelde iki
-          ayrı sekme olarak açılacak, launcher tarafında ise Mağaza butonu Discord'un yanına eklenecek. Bu sayfa
+          Rütbeler Supabase'de <code>lastmc_ranks</code> tablosunda duracak (ad, renk, öncelik, izin listesi). Mağaza
+          ürünleri <code>lastmc_store_items</code> içinde tutulacak ve satın alma sonucu rütbeyi oyuncuya bağlayacak.
+          Müşterinin kendi MySQL'ine hiçbir zaman yazmayız; oradan yalnızca nickname sorgusu (SELECT) yapılır. Panelde
+          iki ayrı sekme olarak açılacak, launcher tarafında Mağaza butonu Discord'un yanına eklenecek. Bu sayfa
           güncellenmeden hiçbir modül "tamamlandı" sayılmaz.
         </p>
       </Card>

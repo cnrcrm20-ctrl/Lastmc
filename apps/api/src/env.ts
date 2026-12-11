@@ -4,7 +4,7 @@
  */
 import { resolve } from 'node:path';
 
-export type StorageDriver = 'mysql' | 'file';
+export type StorageDriver = 'supabase' | 'mysql' | 'file';
 
 export interface ApiEnv {
   nodeEnv: 'production' | 'development' | 'test';
@@ -13,6 +13,12 @@ export interface ApiEnv {
   trustProxy: boolean;
 
   storageDriver: StorageDriver;
+  /** Bizim işletme verimiz (Supabase). Müşteri MySQL'i ayrıdır. */
+  supabase: {
+    url: string;
+    serviceKey: string;
+    tablePrefix: string;
+  };
   mysql: {
     host: string;
     port: number;
@@ -58,8 +64,8 @@ function int(value: string | undefined, fallback: number): number {
 
 export function loadEnv(source: NodeJS.ProcessEnv = process.env): ApiEnv {
   const driver = (source.STORAGE_DRIVER ?? 'mysql').toLowerCase();
-  if (driver !== 'mysql' && driver !== 'file') {
-    throw new Error(`STORAGE_DRIVER geçersiz: ${driver} (mysql|file)`);
+  if (driver !== 'supabase' && driver !== 'mysql' && driver !== 'file') {
+    throw new Error(`STORAGE_DRIVER geçersiz: ${driver} (supabase|mysql|file)`);
   }
 
   return {
@@ -69,6 +75,11 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): ApiEnv {
     trustProxy: bool(source.TRUST_PROXY, true),
 
     storageDriver: driver as StorageDriver,
+    supabase: {
+      url: source.SUPABASE_URL ?? '',
+      serviceKey: source.SUPABASE_SERVICE_KEY ?? '',
+      tablePrefix: (source.SUPABASE_TABLE_PREFIX ?? 'lastmc_').replace(/[^A-Za-z0-9_]/g, ''),
+    },
     mysql: {
       host: source.MYSQL_HOST ?? '127.0.0.1',
       port: int(source.MYSQL_PORT, 3306),

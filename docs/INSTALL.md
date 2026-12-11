@@ -158,3 +158,11 @@ Sunucu paneli → **Veritabanı**:
 | "CSRF doğrulaması başarısız" | Ters proxy çerezleri düşürüyor mu, `TRUST_PROXY` ve `PUBLIC_ORIGIN` doğru mu |
 | Görseller 404 | `UPLOAD_DIR` yazılabilir mi, `PUBLIC_MEDIA_BASE` ile nginx yolu uyumlu mu |
 | Launcher "DEVRE DIŞI" | Panel → Genel → durum `disabled`; kill switch tüm kullanıcıları etkiler |
+
+
+## Supabase (işletme verisi)
+
+1. `supabase/schema.sql` dosyasını Supabase → SQL Editor içinde çalıştırın (veya `supabase db push`).
+2. `.env` içine `STORAGE_DRIVER=supabase`, `SUPABASE_URL`, `SUPABASE_SERVICE_KEY` yazın.
+3. `npm start` — API açılışta tabloları doğrular. Eksikse açık hata verir, dosya deposuna düşmez.
+4. Müşteri MySQL'i panelden ayrıca girilir; yalnızca nickname doğrulaması için SELECT yetkisi verin.

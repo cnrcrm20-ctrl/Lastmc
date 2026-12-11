@@ -6,6 +6,7 @@ import { Button, Card, Spinner, StatusPill, useToast } from '../ui';
 interface SetupStatus {
   storageDriver: string;
   devStorage: boolean;
+  supabase?: { url: string; prefix: string; configured: boolean };
   mysql: { host: string; database: string; prefix: string };
   reachable: boolean;
   error: string | null;

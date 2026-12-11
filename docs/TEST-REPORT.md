@@ -82,3 +82,10 @@ Build çıktıları DOM'a basılıyor mu, import sırasında çöküyor mu:
 4. **Görsel boyut doğrulaması**: yükleme magic-byte ve boyut kontrolünden geçiyor; `width/height`
    alanları şimdilik `null` dönüyor.
 5. **Audit log arayüzü** bilinçli olarak yok (şartname 25); kayıtlar `lastmc_audit` tablosunda.
+
+
+## Supabase depolama katmanı (2026-12-11)
+
+- `SupabaseStore` birim testleri: 5/5 (getDoc, putDoc revizyon + service_role başlığı, countAudit, planMigrations, init hata mesajı).
+- Şema `lastmc` projesine (eu-central-1, ref `nmjxywraslseartjrttu`) uygulandı; 5 tablo doğrulandı.
+- **Test edilemedi:** canlı Supabase bağlantısı. Sandbox yalnızca github/npm/pypi'ye çıkabildiği için `*.supabase.co` erişimi yok; gerçek uçtan uca doğrulama sunucuda yapılmalı.
