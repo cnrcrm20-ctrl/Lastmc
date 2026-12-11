@@ -47,4 +47,13 @@ jobs:
       - name: API entegrasyon testi (dosya deposu)
         run: STORAGE_DRIVER=file node tests/api-integration.mjs
       - name: API entegrasyon testi (MySQL)
-        run: STORAGE_DRIVER=mysql MYSQL_TABLE_PREFIX=lastmc_ci_ node tests/api-integration.mjs
+        run: |
+          set -o pipefail
+          STORAGE_DRIVER=mysql MYSQL_TABLE_PREFIX=lastmc_ci_ node tests/api-integration.mjs 2>&1 | tee /tmp/mysql-test.log
+      - name: MySQL test kaydı
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mysql-test-log
+          path: /tmp/mysql-test.log
+          if-no-files-found: ignore
