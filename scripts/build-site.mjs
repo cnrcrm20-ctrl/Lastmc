@@ -116,10 +116,10 @@ const landing = `<!doctype html>
           <b>Sunucu paneli</b>
           <small>Sürümler, duyurular, kaynak paketi, sunucu adresi, kendi MySQL bağlantısı.</small>
         </a>
-        <a class="card" href="https://github.com/cnrcrm20-ctrl/Lastmc/releases">
+        <a class="card" href="https://github.com/cnrcrm20-ctrl/Lastmc/releases/download/v1.0.0/LastMC-Setup-1.0.0.exe">
           <span class="k">windows</span>
           <b>Launcher indir (.exe)</b>
-          <small>GitHub Actions ile üretilen Windows kurulumu. Sürüm notları ve SHA256 yayın sayfasında.</small>
+          <small>Windows kurulum dosyası (126 MB). SHA256: <span style="word-break:break-all">yayın sayfasındaki SHA256SUMS.txt</span></small>
         </a>
       </div>
 
