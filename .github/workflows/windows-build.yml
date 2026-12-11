@@ -1,5 +1,8 @@
 name: Windows EXE
 
+permissions:
+  contents: write
+
 on:
   workflow_dispatch:
     inputs:
@@ -60,3 +63,13 @@ jobs:
       - name: Özet
         shell: pwsh
         run: Get-Content apps/launcher/release/SHA256SUMS.txt
+
+      - name: GitHub Release (v* etiketi)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: LastMC ${{ github.ref_name }}
+          generate_release_notes: true
+          files: |
+            apps/launcher/release/*.exe
+            apps/launcher/release/SHA256SUMS.txt
