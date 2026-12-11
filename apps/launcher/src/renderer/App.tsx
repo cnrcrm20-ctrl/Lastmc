@@ -391,7 +391,6 @@ export function App() {
           <div className="chrome-word">
             LAST<span>MC</span>
           </div>
-          {bridge.preview && <span className="tag-preview">önizleme</span>}
         </div>
         <div className="chrome-right">
           <span className={`signal signal-${statusTone}`}>
@@ -901,7 +900,29 @@ export function App() {
                 <span className="overlay-kicker">{phase === 'launched' ? 'hazır' : phase === 'failed' ? 'durdu' : 'kurulum'}</span>
                 <h3>{versionId || 'Minecraft'}</h3>
               </div>
-              <span className="overlay-pct mono">{Math.floor(progress?.percent ?? 0)}%</span>
+              <div className="ring-wrap">
+                <svg width="84" height="84" viewBox="0 0 84 84" className="ring" aria-hidden>
+                  <defs>
+                    <linearGradient id="emberGrad" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stopColor="#ffb072" />
+                      <stop offset="55%" stopColor="#ff5c1a" />
+                      <stop offset="100%" stopColor="#c2200d" />
+                    </linearGradient>
+                  </defs>
+                  <circle className="ring-bg" cx="42" cy="42" r="34" fill="none" strokeWidth="6" />
+                  <circle
+                    className="ring-fg"
+                    cx="42"
+                    cy="42"
+                    r="34"
+                    fill="none"
+                    strokeWidth="6"
+                    strokeDasharray={2 * Math.PI * 34}
+                    strokeDashoffset={2 * Math.PI * 34 * (1 - Math.min(100, progress?.percent ?? 0) / 100)}
+                  />
+                </svg>
+                <span className="overlay-pct mono">{Math.floor(progress?.percent ?? 0)}%</span>
+              </div>
             </header>
 
             <div className="stage-track">

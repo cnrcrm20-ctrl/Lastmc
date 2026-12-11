@@ -45,6 +45,13 @@ jobs:
           CSC_LINK: ${{ secrets.WINDOWS_CERT_PFX_BASE64 }}
           CSC_KEY_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
 
+      - name: Sabit dosya adı (latest)
+        shell: pwsh
+        run: |
+          Get-ChildItem apps/launcher/release/*.exe | Where-Object { $_.Name -like 'LastMC-Setup-*' } | ForEach-Object {
+            Copy-Item $_.FullName (Join-Path $_.Directory 'LastMC-Setup.exe') -Force
+          }
+
       - name: SHA256 + artifact
         shell: pwsh
         run: |

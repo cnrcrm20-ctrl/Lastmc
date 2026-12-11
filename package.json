@@ -1,8 +1,8 @@
 {
   "name": "lastmc",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "LastMC Launcher + y\u00f6netim altyap\u0131s\u0131 (launcher, backend API, owner/customer panelleri)",
+  "description": "LastMC Launcher + yönetim altyapısı (launcher, backend API, owner/customer panelleri)",
   "license": "GPL-3.0-or-later",
   "type": "module",
   "workspaces": [

@@ -1,0 +1,20 @@
+LastMC Launcher — Kullanım Koşulları
+
+1. Bu yazılım, LastMC sunucusuna bağlanmak için geliştirilmiş resmî başlatıcıdır.
+   Sunucuya giriş yaptığınızda sunucu kurallarını kabul etmiş olursunuz.
+
+2. Launcher yalnızca oyun dosyalarını indirir ve oyunu başlatır. Bilgisayarınızdaki
+   kişisel dosyalara erişmez, başka programları çalıştırmaz.
+
+3. Hile, exploit, izinsiz istemci değişikliği ve kural ihlalleri sunucudan kalıcı
+   yasaklanma sebebidir.
+
+4. Başlatıcı, güncellemeleri ve sunucu duyurularını almak için LastMC sunucularına
+   bağlanır. Bağlantı kesildiğinde son önbelleklenmiş yapılandırma kullanılır.
+
+5. Yazılım "olduğu gibi" sunulur. Sunucu bakımı veya kesintilerinden doğan
+   erişim sorunlarından LastMC sorumlu tutulamaz.
+
+6. Bu yazılımı kopyalayıp kendi adınıza dağıtamazsınız.
+
+Destek: https://discord.gg/vAnTS8nqD

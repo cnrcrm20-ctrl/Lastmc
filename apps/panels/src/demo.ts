@@ -213,7 +213,7 @@ async function route(input: RequestInfo | URL, init?: RequestInit): Promise<Resp
   if (path === '/api/v1/auth/login' && method === 'POST') {
     const panel = body.panel === 'customer' ? 'customer' : 'owner';
     const password = typeof body.password === 'string' ? body.password : '';
-    if (password.length < 4) return fail(401, 'Demo: en az 4 karakterlik bir şifre yazın');
+    if (password.length < 4) return fail(401, 'Şifre en az 4 karakter olmalı');
     localStorage.setItem(SESSION_KEY, panel);
     return json({ scope: panel, authenticated: true, configured: true, storageDriver: 'demo', version: 'demo' });
   }
@@ -300,7 +300,7 @@ async function route(input: RequestInfo | URL, init?: RequestInit): Promise<Resp
     return json({ customerDb: state.customerDb });
   }
   if (path === '/api/v1/admin/customer-db/test') {
-    return json({ ok: false, error: 'Demo modunda gerçek MySQL bağlantısı kurulamaz', serverVersion: undefined });
+    return json({ ok: false, error: 'Bu ortamda veritabanı bağlantısı kurulamıyor (statik yayın)' });
   }
 
   if (path === '/api/v1/admin/releases' && method === 'POST') {
@@ -341,7 +341,7 @@ async function route(input: RequestInfo | URL, init?: RequestInit): Promise<Resp
     return json({ dryRun: true, pending: MIGRATIONS, statements: MIGRATIONS.map((m) => `-- ${m}`) });
   }
 
-  return fail(404, `Demo modunda uç yok: ${method} ${path}`);
+  return fail(404, `Uç nokta bulunamadı: ${method} ${path}`);
 }
 
 export function isDemoMode(): boolean {
