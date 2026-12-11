@@ -176,13 +176,38 @@ function createPreviewBridge(): Bridge {
       settings = { ...settings, ...patch };
       return settings;
     },
-    getConfig: async () => ({
-      state: 'fresh',
-      config: PREVIEW_CONFIG,
-      ageHours: 0,
-      message: 'Önizleme verisi',
-      playBlocked: false,
-    }),
+    /**
+     * Önizleme, çalıştığı sunucunun GERÇEK config'ini kullanır (varsa).
+     * Böylece kill switch / duyuru / sürüm değişiklikleri anında görülebilir.
+     * Config alınamazsa örnek veriye düşer.
+     */
+    getConfig: async () => {
+      try {
+        const res = await fetch('/api/v1/config', { headers: { accept: 'application/json' } });
+        if (res.ok) {
+          const body = (await res.json()) as { ok?: boolean; data?: LaunchConfig };
+          if (body?.ok && body.data) {
+            const blocked = body.data.status === 'disabled';
+            return {
+              state: blocked ? 'disabled' : 'fresh',
+              config: body.data,
+              ageHours: 0,
+              message: blocked ? 'Launcher devre dışı' : 'Canlı yapılandırma',
+              playBlocked: blocked,
+            };
+          }
+        }
+      } catch {
+        /* sunucu yok → örnek veri */
+      }
+      return {
+        state: 'fresh',
+        config: PREVIEW_CONFIG,
+        ageHours: 0,
+        message: 'Önizleme verisi',
+        playBlocked: false,
+      };
+    },
     detectJava: async (versionId: string) => ({
       required: versionId.startsWith('1.21') ? 21 : 17,
       java: { major: 21, version: '21.0.4' },
