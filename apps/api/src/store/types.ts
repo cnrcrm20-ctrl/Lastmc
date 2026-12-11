@@ -1,7 +1,16 @@
 /** Depolama katmanı sözleşmesi — MySQL (üretim) ve dosya (yalnızca yerel önizleme). */
 import type { ReleaseRecord } from '@lastmc/contracts';
 
-export type DocKey = 'settings' | 'versions' | 'announcements' | 'resourcePack' | 'credentials' | 'customerDb';
+export type DocKey =
+  | 'settings'
+  | 'versions'
+  | 'announcements'
+  | 'resourcePack'
+  | 'credentials'
+  | 'customerDb'
+  /** Mağaza/rütbe modülleri — işletme verisi (Supabase). */
+  | 'ranks'
+  | 'storeItems';
 
 export interface StoredDoc<T> {
   value: T;

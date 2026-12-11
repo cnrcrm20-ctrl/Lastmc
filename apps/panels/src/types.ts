@@ -15,6 +15,17 @@ export interface Overview {
   resourcePack: ResourcePack | null;
   customerDb: CustomerDbConfig & { hasPassword: boolean };
   releases: ReleaseRecord[];
+  ranks?: Array<{ id: string; name: string; color: string; priority: number; permissions: string[]; active: boolean }>;
+  storeItems?: Array<{
+    id: string;
+    name: string;
+    description: string;
+    price: number;
+    currency: 'TRY' | 'token';
+    rankId: string | null;
+    durationDays: number | null;
+    active: boolean;
+  }>;
   capabilities: {
     editableSettings: string[];
     canManageReleases: boolean;
