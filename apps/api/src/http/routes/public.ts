@@ -1,3 +1,4 @@
+import { pingServer, type ServerStatus } from '@lastmc/mc-engine';
 import { AppError } from '@lastmc/shared';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
@@ -10,6 +11,9 @@ const AuthorizeSchema = z.object({
   version: z.string().min(1).max(40),
   launcherVersion: z.string().min(1).max(40),
 });
+
+const SERVER_STATUS_TTL_MS = 20_000;
+let statusCache: { at: number; host: string; port: number; data: ServerStatus } | null = null;
 
 export async function publicRoutes(app: FastifyInstance, ctx: AppContext) {
   app.get('/api/v1/health', async (_req, reply) =>
@@ -39,6 +43,31 @@ export async function publicRoutes(app: FastifyInstance, ctx: AppContext) {
    * Launcher, Minecraft'ı başlatmadan hemen önce buradan izin ister.
    * Kill switch + nickname doğrulaması + minimum sürüm kontrolü tek noktada.
    */
+  /**
+   * Canlı sunucu durumu (gerçek Minecraft SLP sorgusu).
+   * Launcher kendi makinesinden de sorgular; bu uç önizleme/panel için.
+   */
+  app.get('/api/v1/server/status', async (req, reply) => {
+    const settings = await ctx.settings.getSettings();
+    const { host, port } = settings.server;
+    const fresh = req.query && (req.query as { fresh?: string }).fresh === '1';
+
+    if (
+      !fresh &&
+      statusCache &&
+      statusCache.host === host &&
+      statusCache.port === port &&
+      Date.now() - statusCache.at < SERVER_STATUS_TTL_MS
+    ) {
+      return ok(reply, { ...statusCache.data, cached: true });
+    }
+
+    const data = await pingServer(host, port, { timeoutMs: 4500 });
+    statusCache = { at: Date.now(), host, port, data };
+    reply.header('cache-control', 'no-store');
+    return ok(reply, { ...data, cached: false });
+  });
+
   app.post('/api/v1/launch/authorize', { config: { rateLimit: { max: 60, timeWindow: '1 minute' } } }, async (req, reply) => {
     const parsed = AuthorizeSchema.safeParse(req.body);
     if (!parsed.success) {

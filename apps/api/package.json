@@ -15,6 +15,7 @@
     "@fastify/rate-limit": "11.3.0",
     "@fastify/static": "11.0.0",
     "@lastmc/contracts": "*",
+    "@lastmc/mc-engine": "*",
     "@lastmc/shared": "*",
     "fastify": "5.12.9",
     "mysql2": "3.26.6",

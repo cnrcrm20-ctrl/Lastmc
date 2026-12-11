@@ -62,11 +62,14 @@ for (const target of targets) {
   try {
     const modulePath = pathToFileURL(resolve(bundleOf(target.dir))).href;
     await import(modulePath);
-    await new Promise((r) => setTimeout(r, 400));
+    await new Promise((r) => setTimeout(r, target.name === 'launcher-renderer' ? 1500 : 400));
     const root = dom.window.document.getElementById('root');
     const text = (root?.textContent ?? '').replace(/\s+/g, ' ').trim();
     if (!text) throw new Error('DOM boş kaldı (render olmadı)');
     if (errors.length) throw new Error(`window error: ${errors[0]}`);
+    if (target.name === 'launcher-renderer' && !/OYNA|GÜNCELLE|DEVRE DIŞI|nickname/i.test(text)) {
+      throw new Error(`launcher ana ekranı beklendiği gibi değil: ${text.slice(0, 120)}`);
+    }
     console.log(`✓ ${target.name}: ${text.slice(0, 90)}…`);
   } catch (err) {
     failed += 1;

@@ -6,10 +6,20 @@ import { app, BrowserWindow, ipcMain, nativeTheme, shell } from 'electron';
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { ConfigClient, LastmcApiClient, type ResolvedConfig } from '@lastmc/config-client';
-import { detectJava, installResourcePack, installVersion, launchMinecraft, pickJava } from '@lastmc/mc-engine';
+import {
+  detectJava,
+  installResourcePack,
+  installVersion,
+  launchMinecraft,
+  pickJava,
+  pingServer,
+  type ServerStatus,
+} from '@lastmc/mc-engine';
 import { createLogger, type Logger } from '@lastmc/shared';
 import { atomicWriteJson } from '@lastmc/shared/node';
-import { checkForUpdate } from '@lastmc/update-client';
+import { checkForUpdate, downloadToFile, verifyHash } from '@lastmc/update-client';
+import { rm } from 'node:fs/promises';
+import type { ChildProcess } from 'node:child_process';
 import os from 'node:os';
 
 const APP_VERSION = '1.0.0';
@@ -130,6 +140,11 @@ async function loadConfig(force = false): Promise<ResolvedConfig> {
 }
 
 let launchInProgress = false;
+let cancelRequested = false;
+let activeChild: ChildProcess | null = null;
+
+const serverStatusCache: { at: number; data: ServerStatus } | null = null;
+void serverStatusCache;
 
 function registerIpc(): void {
   ipcMain.handle('app:info', () => ({
@@ -175,15 +190,90 @@ function registerIpc(): void {
         publicKey: UPDATE_PUBLIC_KEY,
         fetchManifest: () => (manifestUrl ? fetch(manifestUrl).then((r) => r.json()) : api.getUpdateManifest()),
       });
-      return { ok: true, decision };
+      const manifest =
+        decision.kind === 'up_to_date' ? null : decision.manifest;
+      return { ok: true, decision, manifest };
     } catch (err) {
       return { ok: false, error: (err as Error).message };
     }
   });
 
+  ipcMain.handle('launch:cancel', () => {
+    cancelRequested = true;
+    if (activeChild) {
+      try {
+        activeChild.kill();
+      } catch {
+        /* zaten kapanmış */
+      }
+    }
+    return { ok: true };
+  });
+
+  ipcMain.handle('server:status', async (_event, fresh: boolean) => {
+    const server = lastConfig?.config?.server ?? { host: 'oyna.lastmc.com.tr', port: 25565 };
+    const status = await pingServer(server.host, server.port, { timeoutMs: 4500 });
+    log.info('Sunucu durumu', { online: status.online, players: status.players, latencyMs: status.latencyMs });
+    void fresh;
+    return status;
+  });
+
+  ipcMain.handle('app:openPath', async (_event, which: 'logs' | 'game' | 'userData') => {
+    const map = {
+      logs: userData('logs'),
+      game: userData('minecraft'),
+      userData: app.getPath('userData'),
+    } as const;
+    const target = map[which] ?? map.userData;
+    mkdirSync(target, { recursive: true });
+    const error = await shell.openPath(target);
+    return { ok: !error, error: error || undefined };
+  });
+
+  ipcMain.handle('java:list', async () => {
+    const settings = readLocalSettings();
+    const list = await detectJava(settings.javaPath);
+    return { available: list, selected: settings.javaPath };
+  });
+
+  ipcMain.handle('cache:clear', async () => {
+    await rm(userData('cache'), { recursive: true, force: true });
+    return { ok: true };
+  });
+
+  ipcMain.handle('update:download', async (_event, manifest: { version: string; windows: { url: string; sha256: string } }) => {
+    try {
+      const fileName = `LastMC-Setup-${manifest.version}.exe`;
+      const target = userData('updates', fileName);
+      const startedAt = Date.now();
+      const result = await downloadToFile({
+        url: manifest.windows.url.startsWith('http') ? manifest.windows.url : `${API_BASE_URL}${manifest.windows.url}`,
+        filePath: target,
+        onProgress: (received, total) => {
+          const elapsed = Math.max((Date.now() - startedAt) / 1000, 0.001);
+          send('update:progress', { received, total, bytesPerSecond: received / elapsed });
+        },
+      });
+      if (!verifyHash(manifest.windows.sha256, result.sha256)) {
+        return { ok: false, error: 'İndirilen dosyanın SHA256 değeri manifest ile uyuşmuyor' };
+      }
+      return { ok: true, path: result.filePath, size: result.bytes };
+    } catch (err) {
+      return { ok: false, error: (err as Error).message };
+    }
+  });
+
+  ipcMain.handle('update:install', async (_event, installerPath: string) => {
+    const error = await shell.openPath(installerPath);
+    if (error) return { ok: false, error };
+    setTimeout(() => app.quit(), 1200);
+    return { ok: true };
+  });
+
   ipcMain.handle('launch:start', async (_event, request: { nickname: string; versionId: string; memoryGb: number }) => {
     if (launchInProgress) return { ok: false, error: 'Başlatma zaten sürüyor' };
     launchInProgress = true;
+    cancelRequested = false;
     try {
       const resolved = await loadConfig();
       if (!resolved.config) return { ok: false, error: resolved.message };
@@ -209,6 +299,7 @@ function registerIpc(): void {
         rootDir,
         version,
         log,
+        shouldAbort: () => cancelRequested,
         onProgress: (update) => send('launch:progress', update),
       });
 
@@ -234,7 +325,9 @@ function registerIpc(): void {
         if (!packResult.installed) log.warn('Kaynak paketi kurulamadı', { message: packResult.message });
       }
 
-      const { result } = await launchMinecraft({
+      if (cancelRequested) return { ok: false, error: 'İptal edildi' };
+
+      const { result, child } = await launchMinecraft({
         rootDir,
         versionId: request.versionId,
         nickname: request.nickname,
@@ -255,10 +348,17 @@ function registerIpc(): void {
         message: `Oyun başlatıldı (${Math.round((Date.now() - startedAt) / 1000)} sn)`,
       });
 
+      activeChild = child;
+      child.on('exit', () => {
+        activeChild = null;
+        send('launch:game-exit', { code: 0 });
+      });
+
       return { ok: true, result };
     } catch (err) {
       log.error('Başlatma hatası', { error: (err as Error).message });
-      return { ok: false, error: (err as Error).message };
+      const message = (err as Error).name === 'AbortError' ? 'İndirme iptal edildi' : (err as Error).message;
+      return { ok: false, error: message };
     } finally {
       launchInProgress = false;
     }

@@ -237,6 +237,19 @@ export interface InstallOptions {
   concurrency?: number;
   /** Dosya bütünlüğünü SHA1 ile doğrula (yavaş ama kesin). */
   verifyHashes?: boolean;
+  /** İptal kontrolü: true dönerse indirme durdurulur. */
+  shouldAbort?: () => boolean;
+}
+
+export class AbortedError extends Error {
+  constructor() {
+    super('İndirme iptal edildi');
+    this.name = 'AbortError';
+  }
+}
+
+function assertNotAborted(shouldAbort?: () => boolean): void {
+  if (shouldAbort?.()) throw new AbortedError();
 }
 
 /**
@@ -297,6 +310,7 @@ export async function installVersion(options: InstallOptions): Promise<{ filesDo
     missing,
     options.concurrency ?? 6,
     async (file) => {
+      assertNotAborted(options.shouldAbort);
       const target = join(rootDir, file.relativePath);
       await mkdir(dirname(target), { recursive: true });
       try {
@@ -362,6 +376,7 @@ export async function installVersion(options: InstallOptions): Promise<{ filesDo
       missingAssets,
       8,
       async (asset) => {
+        assertNotAborted(options.shouldAbort);
         const target = join(rootDir, asset.relativePath);
         if (existsSync(target) && (await fileMatches(target, asset.size))) {
           assetDone += 1;
