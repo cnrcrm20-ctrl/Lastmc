@@ -97,6 +97,7 @@ jobs:
         with:
           tag_name: windows-latest
           name: Windows · LastMC
+          make_latest: true
           body: |
             LastMC Windows kurulumu — her zaman en son sürüm.
             Sürüm: ${{ github.ref_name }}

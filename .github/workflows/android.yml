@@ -72,6 +72,7 @@ jobs:
         with:
           tag_name: android-latest
           name: Android · LastMC
+          make_latest: false
           generate_release_notes: false
           body: |
             LastMC Android uygulaması — her zaman en son sürüm.
