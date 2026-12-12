@@ -34,6 +34,8 @@
     "jsdom": "^31.2.0",
     "tsx": "4.23.15",
     "typescript": "5.9.3",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "javascript-obfuscator": "^4.1.1",
+    "7zip-bin": "^5.2.0"
   }
 }

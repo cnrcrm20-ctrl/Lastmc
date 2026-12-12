@@ -10,18 +10,33 @@
  * Kullanım: node scripts/build-dist.mjs [--password=...] [--skip-obfuscate]
  */
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import JavaScriptObfuscator from 'javascript-obfuscator';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+let sevenZip = null;
+try {
+  sevenZip = require('7zip-bin').path7za;
+  // Paket yöneticisi bazen çalıştırma iznini düşürür.
+  chmodSync(sevenZip, 0o755);
+} catch {
+  sevenZip = null;
+}
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const version = pkg.version;
 
 const args = process.argv.slice(2);
+import { randomBytes } from 'node:crypto';
 const passwordArg = args.find((a) => a.startsWith('--password='));
-const password = passwordArg ? passwordArg.slice('--password='.length) : `LASTMC-${Math.random().toString(36).slice(2, 8)}-${Math.random().toString(36).slice(2, 8)}`.toUpperCase();
+// Parola ASLA konsola yazılmaz; yalnızca PAROLA.txt dosyasına yazılır.
+const password = passwordArg
+  ? passwordArg.slice('--password='.length)
+  : randomBytes(9).toString('base64').replace(/[^A-Za-z0-9]/g, '').slice(0, 14);
 const skipObfuscate = args.includes('--skip-obfuscate');
 
 const outRoot = join(root, 'dist-customer');
@@ -169,15 +184,39 @@ Bu paket açık kaynak DEĞİLDİR; kod okunamaz biçimde paketlenmiştir.
 `,
 );
 
-// 5) Zip (parolalı)
+// 5) Arşiv: AES-256 (7z). Parola dosyaya yazılır, ekrana basılmaz.
+const archivePath = join(outRoot, `LastMC-Server-${version}.7z`);
 const zipPath = join(outRoot, `LastMC-Server-${version}.zip`);
+rmSync(archivePath, { force: true });
 rmSync(zipPath, { force: true });
-console.log('[dist] Zip oluşturuluyor (parolalı)…');
-execFileSync('zip', ['-r', '-q', '-9', '-P', password, zipPath, `LastMC-Server-${version}`], { cwd: outRoot, stdio: 'inherit' });
 
-const size = execFileSync('stat', ['-c', '%s', zipPath]).toString().trim();
+if (sevenZip) {
+  console.log('[dist] AES-256 arşiv oluşturuluyor…');
+  execFileSync(
+    sevenZip,
+    ['a', '-t7z', `-p${password}`, '-mhe=on', '-mx=9', '-bd', archivePath, `LastMC-Server-${version}`],
+    { cwd: outRoot, stdio: 'inherit' },
+  );
+} else {
+  console.warn('[dist] 7zip-bin yok — ZipCrypto ile üretiliyor (daha zayıf). npm i 7zip-bin');
+  execFileSync('zip', ['-r', '-q', '-9', '-P', password, zipPath, `LastMC-Server-${version}`], { cwd: outRoot, stdio: 'inherit' });
+}
+
+const artifact = sevenZip ? archivePath : zipPath;
+const size = execFileSync('stat', ['-c', '%s', artifact]).toString().trim();
+
+// Parola ayrı dosyada, yalnızca sahibi okuyabilir
+const passFile = join(outRoot, 'PAROLA.txt');
+writeFileSync(passFile, `${password}\n`);
+chmodSync(passFile, 0o600);
+
+// Açık (şifresiz) klasör bırakılmaz: teslim edilen tek şey arşivdir.
+if (!args.includes('--keep-plain')) {
+  rmSync(appDir, { recursive: true, force: true });
+}
+
 console.log(`\n[dist] HAZIR`);
-console.log(`  dosya    : ${zipPath}`);
-console.log(`  boyut    : ${(Number(size) / 1024 / 1024).toFixed(2)} MB`);
-console.log(`  parola   : ${password}`);
-console.log(`  server   : ${(readFileSync(bundlePath).length / 1024 / 1024).toFixed(2)} MB obfuscated`);
+console.log(`  arşiv   : ${artifact}`);
+console.log(`  boyut   : ${(Number(size) / 1024 / 1024).toFixed(2)} MB`);
+console.log(`  parola  : ${passFile}  (ekrana basılmadı)`);
+console.log(`  şifreleme: ${sevenZip ? 'AES-256 (7z, dosya adları dahil)' : 'ZipCrypto (zayıf)'}`);
