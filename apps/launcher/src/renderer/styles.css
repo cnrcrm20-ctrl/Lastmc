@@ -1022,3 +1022,28 @@ select:hover { border-color: rgba(255, 255, 255, 0.2); }
     transition-duration: 0.001ms !important;
   }
 }
+
+/* Java kur butonu (chip) */
+.chip-action {
+  cursor: pointer;
+  border: 1px solid rgba(255, 122, 61, 0.55);
+  background: rgba(255, 122, 61, 0.12);
+  color: #ffb796;
+  font: inherit;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+.chip-action:hover { background: rgba(255, 122, 61, 0.2); }
+.chip-action:disabled { opacity: 0.6; cursor: progress; }
+
+.ghost-btn {
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.04);
+  color: #f6f1eb;
+  font-size: 12px;
+  cursor: pointer;
+}
+.ghost-btn:hover { border-color: rgba(255, 122, 61, 0.5); color: #ffb796; }
+.ghost-btn:disabled { opacity: 0.5; cursor: default; }

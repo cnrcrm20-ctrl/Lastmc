@@ -5,9 +5,10 @@
 import { app, BrowserWindow, ipcMain, nativeTheme, shell } from 'electron';
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { ConfigClient, LastmcApiClient, type ResolvedConfig } from '@lastmc/config-client';
+import { ConfigClient, LAUNCHER_DEFAULT_CONFIG, LastmcApiClient, type ResolvedConfig } from '@lastmc/config-client';
 import {
   detectJava,
+  ensureJava,
   installResourcePack,
   installVersion,
   launchMinecraft,
@@ -206,6 +207,45 @@ function registerIpc(): void {
     return { required: result.required, java: result.java, available: result.available };
   });
 
+  ipcMain.handle('java:install', async (_event, versionId: string) => {
+    try {
+      const result = await pickJava(versionId, readLocalSettings().javaPath);
+      if (result.java) return { ok: true, path: result.java.path, major: result.java.major, alreadyInstalled: true };
+      send('launch:progress', {
+        stage: 'java',
+        percent: 0,
+        filesDone: 0,
+        filesTotal: 0,
+        bytesReceived: 0,
+        bytesTotal: 0,
+        bytesPerSecond: 0,
+        message: `Java ${result.required} indiriliyor`,
+      });
+      const path = await ensureJava({
+        required: result.required,
+        runtimeDir: userData('runtime'),
+        onProgress: (progress) =>
+          send('launch:progress', {
+            stage: 'java',
+            percent: progress.total ? Math.min(95, Math.round((progress.received / progress.total) * 92)) : 5,
+            filesDone: 0,
+            filesTotal: 0,
+            bytesReceived: progress.received,
+            bytesTotal: progress.total,
+            bytesPerSecond: progress.bytesPerSecond,
+            message: progress.message,
+          }),
+        shouldAbort: () => cancelRequested,
+      });
+      writeLocalSettings({ javaPath: path });
+      log.info('Java kuruldu', { path });
+      return { ok: true, path, major: result.required, alreadyInstalled: false };
+    } catch (err) {
+      log.error('Java kurulumu başarısız', { error: (err as Error).message });
+      return { ok: false, error: (err as Error).message };
+    }
+  });
+
   ipcMain.handle('links:open', async (_event, url: string) => {
     if (!/^https:\/\//i.test(url)) return false;
     await shell.openExternal(url);
@@ -357,13 +397,46 @@ function registerIpc(): void {
 
       if (cancelRequested) return { ok: false, error: 'İptal edildi' };
 
+      // Java yoksa otomatik kur (kullanıcıdan Java bilgisi istenmez).
+      const picked = await pickJava(request.versionId, readLocalSettings().javaPath);
+      let javaPath = picked.java?.path ?? null;
+      if (!javaPath) {
+        send('launch:progress', {
+          stage: 'java',
+          percent: 0,
+          filesDone: 0,
+          filesTotal: 0,
+          bytesReceived: 0,
+          bytesTotal: 0,
+          bytesPerSecond: 0,
+          message: `Java ${picked.required} indiriliyor`,
+        });
+        javaPath = await ensureJava({
+          required: picked.required,
+          runtimeDir: userData('runtime'),
+          onProgress: (progress) =>
+            send('launch:progress', {
+              stage: 'java',
+              percent: progress.total ? Math.min(95, Math.round((progress.received / progress.total) * 92)) : 5,
+              filesDone: 0,
+              filesTotal: 0,
+              bytesReceived: progress.received,
+              bytesTotal: progress.total,
+              bytesPerSecond: progress.bytesPerSecond,
+              message: progress.message,
+            }),
+          shouldAbort: () => cancelRequested,
+        });
+        writeLocalSettings({ javaPath });
+      }
+
       const { result, child } = await launchMinecraft({
         rootDir,
         versionId: request.versionId,
         nickname: request.nickname,
         maxMemoryMb: request.memoryGb * 1024,
         server: resolved.config.server,
-        javaPath: readLocalSettings().javaPath,
+        javaPath,
         log,
       });
 
@@ -427,6 +500,7 @@ if (!singleInstance) {
       fetcher: () => api.getConfig(),
       cache: FILE_CACHE as never,
       defaultTtlHours: 24,
+      defaults: LAUNCHER_DEFAULT_CONFIG,
     });
 
     registerIpc();

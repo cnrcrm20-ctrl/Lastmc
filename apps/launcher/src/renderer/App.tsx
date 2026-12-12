@@ -85,6 +85,7 @@ export function App() {
   const [statusLoading, setStatusLoading] = useState(false);
   const [java, setJava] = useState<{ required: number; major: number | null; version: string | null } | null>(null);
   const [javaList, setJavaList] = useState<{ available: JavaEntry[]; selected: string | null }>({ available: [], selected: null });
+  const [javaBusy, setJavaBusy] = useState(false);
 
   const [accounts, setAccounts] = useState<string[]>(readAccounts);
   const [nickname, setNickname] = useState('');
@@ -231,9 +232,37 @@ export function App() {
   const javaTooOld = java !== null && java.major !== null && java.major < java.required;
   const javaMissing = java !== null && java.major === null;
   const canPlay = Boolean(cfg) && !blocked && !update?.mandatory && nicknameValid && Boolean(versionId);
-  const statusTone = config?.state === 'fresh' ? 'ok' : config?.state === 'disabled' ? 'bad' : config?.state ? 'warn' : 'muted';
+  const statusTone =
+    config?.state === 'fresh'
+      ? 'ok'
+      : config?.state === 'disabled'
+        ? 'bad'
+        : config?.state === 'bundled' || config?.state === 'cache_valid'
+          ? 'ok'
+          : config?.state
+            ? 'warn'
+            : 'muted';
   // Ping atılamadıysa bu "sunucu kapalı" değil, "durum bilinmiyor" demektir.
   const statusUnknown = !status || (!status.online && Boolean(status.error));
+
+  const installJava = async () => {
+    if (!versionId || javaBusy) return;
+    setJavaBusy(true);
+    flash('info', `Java ${java?.required ?? 21} indiriliyor…`);
+    try {
+      const res = await bridge.installJava(versionId);
+      if (!res.ok) {
+        flash('err', res.error ?? 'Java kurulamadı');
+        return;
+      }
+      flash('ok', res.alreadyInstalled ? 'Java zaten kurulu' : `Java ${res.major} kuruldu`);
+      const detected = await bridge.detectJava(versionId);
+      setJava({ required: detected.required, major: detected.java?.major ?? null, version: detected.java?.version ?? null });
+      setJavaList(await bridge.javaList());
+    } finally {
+      setJavaBusy(false);
+    }
+  };
 
   const persist = (patch: Partial<LocalSettings>) => {
     setSettings((prev) => ({ ...prev, ...patch }));
@@ -399,9 +428,13 @@ export function App() {
               ? 'sunucu bağlı'
               : config?.state === 'disabled'
                 ? 'devre dışı'
-                : config
-                  ? 'önbellek'
-                  : 'bağlanıyor'}
+                : config?.state === 'bundled'
+                  ? 'çevrimdışı'
+                  : config?.state === 'cache_valid' || config?.state === 'cache_expired'
+                    ? 'önbellek'
+                    : config
+                      ? 'çevrimdışı'
+                      : 'bağlanıyor'}
           </span>
           <button className="winbtn" onClick={() => void refreshConfig()} title="Yenile">
             <IconRefresh size={15} />
@@ -450,7 +483,10 @@ export function App() {
                 <div className="hero-bg" aria-hidden />
                 <div className="hero-content">
                   <img className="hero-logo" src={cfg?.branding.logoUrl ?? './lastmc-logo.png'} alt="LastMC" />
-                  <div className="hero-tagline">GENS PVP · PAPER 1.21.11 · VIAVERSION</div>
+                  <div className="hero-tagline">
+                    {(cfg?.branding.serverName ?? 'SUNUCU API').toUpperCase()} · PAPER{' '}
+                    {versionId || cfg?.defaultVersion || '1.21.11'} · VIAVERSION
+                  </div>
                   <div className="telemetry">
                     <button className="tele-cell tele-address" onClick={() => void copyAddress()}>
                       <span className="tele-label">sunucu</span>
@@ -632,9 +668,15 @@ export function App() {
                   </div>
 
                   <div className="runtime-row">
-                    <span className={`chip-state ${javaTooOld || javaMissing ? 'chip-bad' : 'chip-ok'}`}>
-                      {java === null ? 'java kontrol ediliyor' : javaMissing ? 'java bulunamadı' : javaTooOld ? `java ${java.required} gerekli` : `java ${java.major}`}
-                    </span>
+                    {javaTooOld || javaMissing ? (
+                      <button className="chip-state chip-bad chip-action" onClick={() => void installJava()} disabled={javaBusy}>
+                        {javaBusy ? 'java kuruluyor…' : `java ${java?.required ?? 21} kur`}
+                      </button>
+                    ) : (
+                      <span className="chip-state chip-ok">
+                        {java === null ? 'java kontrol ediliyor' : `java ${java.major}`}
+                      </span>
+                    )}
                     {cfg?.resourcePack?.active && (
                       <span className="chip-state">paket {cfg.resourcePack.version}</span>
                     )}
@@ -762,7 +804,13 @@ export function App() {
                       </option>
                     ))}
                   </select>
+                  <button className="ghost-btn" onClick={() => void installJava()} disabled={javaBusy || !versionId}>
+                    {javaBusy ? 'kuruluyor…' : `Java ${java?.required ?? 21} kur`}
+                  </button>
                 </div>
+                <small className="hint">
+                  Java yoksa OYNA'ya bastığında launcher resmi Temurin JRE'yi indirip kurar; elle kurulum gerekmez.
+                </small>
               </div>
 
               <div className="settings-block">

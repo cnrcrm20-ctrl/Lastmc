@@ -325,6 +325,7 @@ export class SettingsService {
       branding: {
         logoUrl: this.mediaUrl(settings.branding.logoUrl),
         heroUrl: this.mediaUrl(settings.branding.heroUrl),
+        serverName: settings.branding.serverName ?? null,
       },
       update: { manifestUrl: settings.update.manifestUrl },
       cache: settings.cache,

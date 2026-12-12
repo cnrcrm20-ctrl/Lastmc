@@ -7,6 +7,7 @@ export function BrandingSection({ overview, onChange }: { overview: Overview; on
   const toast = useToast();
   const [logoUrl, setLogoUrl] = useState(overview.settings.branding.logoUrl ?? '');
   const [heroUrl, setHeroUrl] = useState(overview.settings.branding.heroUrl ?? '');
+  const [serverName, setServerName] = useState(overview.settings.branding.serverName ?? '');
   const [busy, setBusy] = useState<string | null>(null);
 
   const upload = async (file: File, target: 'logo' | 'hero') => {
@@ -27,7 +28,7 @@ export function BrandingSection({ overview, onChange }: { overview: Overview; on
     setBusy('save');
     try {
       const res = await apiSend<{ settings: Overview['settings'] }>('/api/v1/admin/settings', 'PUT', {
-        branding: { logoUrl: logoUrl || null, heroUrl: heroUrl || null },
+        branding: { logoUrl: logoUrl || null, heroUrl: heroUrl || null, serverName: serverName.trim() || null },
       });
       onChange({ ...overview, settings: res.settings });
       toast.push('ok', 'Görseller kaydedildi');
@@ -40,6 +41,9 @@ export function BrandingSection({ overview, onChange }: { overview: Overview; on
 
   return (
     <Card title="Görsel kimlik" subtitle="Launcher ve panelde kullanılan logo ve arka plan.">
+      <Field label="Sunucu adı" hint="launcher başlığında görünür (boşsa SUNUCU API)">
+        <input value={serverName} maxLength={40} onChange={(e) => setServerName(e.target.value)} placeholder="SUNUCU API" />
+      </Field>
       <div className="branding-grid">
         <div className="branding-item">
           <Field label="Logo" hint="şeffaf PNG önerilir">

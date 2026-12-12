@@ -17,7 +17,7 @@ export interface ProgressUpdate {
 }
 
 export interface ResolvedConfig {
-  state: 'fresh' | 'cache_valid' | 'cache_expired' | 'config_invalid' | 'unavailable' | 'disabled';
+  state: 'bundled' | 'fresh' | 'cache_valid' | 'cache_expired' | 'config_invalid' | 'unavailable' | 'disabled';
   config: LaunchConfig | null;
   ageHours: number | null;
   message: string;
@@ -69,6 +69,7 @@ export interface Bridge {
   getConfig(force?: boolean): Promise<ResolvedConfig>;
   detectJava(versionId: string): Promise<{ required: number; java: { major: number; version: string } | null; available: JavaEntry[] }>;
   javaList(): Promise<{ available: JavaEntry[]; selected: string | null }>;
+  installJava(versionId: string): Promise<{ ok: boolean; path?: string; major?: number; alreadyInstalled?: boolean; error?: string }>;
   serverStatus(fresh?: boolean): Promise<ServerStatus>;
   openPath(which: 'logs' | 'game' | 'userData'): Promise<{ ok: boolean; error?: string }>;
   clearCache(): Promise<{ ok: boolean }>;
@@ -91,7 +92,7 @@ declare global {
 
 const FALLBACK_CONFIG: LaunchConfig = {
   schemaVersion: 1,
-  revision: 12,
+  revision: 0,
   status: 'active',
   maintenance: false,
   notice: null,
@@ -108,53 +109,22 @@ const FALLBACK_CONFIG: LaunchConfig = {
   links: { discord: 'https://discord.gg/vAnTS8nqD', website: null },
   announcements: [
     {
-      id: 'demo-1',
-      title: 'Gens PvP Sezon 4',
-      description:
-        'Yeni harita, sıfırlanmış ekonomi ve seviye ödülleri. Sunucuya girişte Gens PvP kaynak paketi otomatik kurulur.',
-      imageUrl: './hero.jpg',
-      published: true,
-      startsAt: null,
-      endsAt: null,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    },
-    {
-      id: 'demo-2',
-      title: '2v2 Turnuva · Pazar 21:00',
-      description: 'Ödül havuzu 5.000 token. Kayıt Discord üzerinden alınır.',
+      id: 'welcome',
+      title: 'Sunucuya hoş geldin',
+      description: 'Nickname yazıp OYNA demen yeterli. Sürüm ve RAM seçimi bu ekrandan yapılır.',
       imageUrl: null,
       published: true,
       startsAt: null,
       endsAt: null,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    },
-    {
-      id: 'demo-3',
-      title: 'ViaVersion güncellendi',
-      description: '1.21.11 istemcileri artık ek plugin olmadan bağlanabiliyor.',
-      imageUrl: null,
-      published: true,
-      startsAt: null,
-      endsAt: null,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
     },
   ],
-  resourcePack: {
-    url: 'https://cdn.lastmc.com.tr/pack/genspvp.zip',
-    fileName: 'genspvp-pack.zip',
-    sha256: 'a'.repeat(64),
-    version: '4.2',
-    active: true,
-    description: 'Gens PvP sunucu kaynak paketi',
-    updatedAt: new Date().toISOString(),
-  },
+  resourcePack: null,
   branding: { logoUrl: null, heroUrl: null },
   update: { manifestUrl: null },
   cache: { ttlHours: 24 },
-  updatedAt: new Date().toISOString(),
+  updatedAt: '2026-01-01T00:00:00.000Z',
 };
 
 const PREVIEW_SETTINGS: LocalSettings = { nickname: '', versionId: '1.21.11', memoryGb: 4, javaPath: null };
@@ -296,6 +266,11 @@ function createPreviewBridge(): Bridge {
       required: versionId.startsWith('1.21') ? 21 : 17,
       java: { major: 21, version: '21.0.4' },
       available: [],
+    }),
+
+    installJava: async () => ({
+      ok: false,
+      error: 'Java kurulumu yalnızca kurulu uygulamada çalışır (önizleme).',
     }),
 
     javaList: async () => ({

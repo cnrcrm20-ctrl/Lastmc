@@ -6,7 +6,8 @@
  *  - cache_valid    : ağ hatası, önbellek geçerli (TTL içinde)
  *  - cache_expired  : ağ hatası, önbellek TTL dışı (uyarı ile kullanılır)
  *  - config_invalid : sunucu geçersiz config döndürdü (çökme yok, önbellek varsa o kullanılır)
- *  - unavailable    : ne ağ ne önbellek var
+ *  - bundled        : ağ/önbellek yok, launcher'ın içindeki varsayılanlar kullanılıyor
+ *  - unavailable    : ne ağ ne önbellek var (bundled yoksa)
  *  - disabled       : sunucu GERÇEKTEN disabled dedi (kill switch)
  *
  * Bu modül hiçbir Electron API'si kullanmaz; farklı bir teknolojiye taşınabilir.
@@ -14,6 +15,7 @@
 import { LaunchConfigSchema, type LaunchConfig } from '@lastmc/contracts';
 
 export type ConfigState =
+  | 'bundled'
   | 'fresh'
   | 'cache_valid'
   | 'cache_expired'
@@ -65,6 +67,8 @@ export interface ConfigClientOptions {
   cache: ConfigCacheStore;
   /** Önbellek geçerlilik süresi (saat). Sunucu config'i bunu ezebilir. */
   defaultTtlHours?: number;
+  /** Ağ ve önbellek yoksa kullanılacak gömülü yapılandırma (çevrimdışı mod). */
+  defaults?: LaunchConfig;
   now?: () => Date;
 }
 
@@ -73,8 +77,10 @@ export class ConfigClient {
   private readonly cache: ConfigCacheStore;
   private readonly defaultTtlHours: number;
   private readonly now: () => Date;
+  private readonly options: ConfigClientOptions;
 
   constructor(options: ConfigClientOptions) {
+    this.options = options;
     this.fetcher = options.fetcher;
     this.cache = options.cache;
     this.defaultTtlHours = options.defaultTtlHours ?? 24;
@@ -106,6 +112,8 @@ export class ConfigClient {
         return 'Sunucuya ulaşılamadı ve yerel yapılandırma süresi doldu. Launcher yine de açılıyor; sorun sürerse yöneticiye bildirin.';
       case 'config_invalid':
         return 'Sunucudan geçersiz yapılandırma alındı; son geçerli yapılandırma kullanılıyor.';
+      case 'bundled':
+        return 'Çevrimdışı varsayılan yapılandırma kullanılıyor; sunucuya bağlanınca güncellenecek.';
       case 'unavailable':
         return 'Yapılandırma alınamadı ve yerel kopya yok. İnternet bağlantınızı kontrol edin.';
       case 'disabled':
@@ -162,6 +170,16 @@ export class ConfigClient {
     reason: 'network' | 'invalid',
   ): Promise<ResolvedConfig> {
     if (!cached) {
+      // Gömülü varsayılan varsa uygulama "devre dışı" görünmez; çevrimdışı mod.
+      if (this.options.defaults) {
+        return {
+          state: 'bundled',
+          config: this.options.defaults,
+          ageHours: null,
+          message: ConfigClient.messageFor('bundled', this.options.defaults, null),
+          playBlocked: ConfigClient.blocked(this.options.defaults),
+        };
+      }
       const state: ConfigState = reason === 'invalid' ? 'config_invalid' : 'unavailable';
       return {
         state,
@@ -200,3 +218,5 @@ export interface LaunchAuthorization {
 }
 
 export { LastmcApiClient, ApiError, type ApiClientOptions } from './api';
+
+export { LAUNCHER_DEFAULT_CONFIG } from './defaults';
