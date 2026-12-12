@@ -34,6 +34,7 @@ jobs:
         run: node scripts/build-site.mjs
         env:
           OWNER_PANEL_SLUG: ${{ secrets.OWNER_PANEL_SLUG || 'yonetim-9f4c2a' }}
+          CUSTOMER_PANEL_PASSWORD: ${{ secrets.CUSTOMER_PANEL_PASSWORD || 'j7HZ3GRQ10TwjW0_2' }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

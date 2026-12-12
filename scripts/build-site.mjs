@@ -5,6 +5,7 @@
  *   panel/                      → müşteri paneli
  *   <OWNER_SLUG>/               → sahip paneli (indexlenmez, hiçbir yerde linklenmez)
  */
+import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
@@ -69,20 +70,116 @@ writeFileSync(join(site, '.nojekyll'), '');
 
 const DL = 'https://github.com/cnrcrm20-ctrl/Lastmc/releases/latest/download/LastMC-Setup.exe';
 
-// Kök adres bilinçli olarak boş: hiçbir panele yönlendirme yok.
-const index = `<!doctype html>
+// Kök adres: şifre kapısı → doğruysa müşteri paneline gider.
+// Not: Bu kapı istemci tarafında çalışır (statik site). Gerçek doğrulama API sunucusunda.
+const customerPassword = process.env.CUSTOMER_PANEL_PASSWORD || 'j7HZ3GRQ10TwjW0_2';
+const customerHash = createHash('sha256').update(customerPassword, 'utf8').digest('hex');
+
+const gate = `<!doctype html>
 <html lang="tr">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="robots" content="noindex, nofollow, noarchive" />
-    <title></title>
+    <meta name="color-scheme" content="dark" />
+    <title>LastMC · Giriş</title>
     <style>
-      html,body{margin:0;height:100%;background:#08090b;color:#6f665e;font-family:'Segoe UI',system-ui,sans-serif}
-      body{display:grid;place-items:center;font-size:12px;letter-spacing:.18em;text-transform:uppercase}
+      :root { --bg:#08090b; --ink:#f6f1eb; --muted:#a89e94; --dim:#6f665e; --line:rgba(255,255,255,.09); --ember:#ff5c1a; }
+      * { box-sizing: border-box; }
+      body {
+        margin:0; min-height:100dvh; display:grid; place-items:center; padding:24px; color:var(--ink);
+        font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+        background:
+          radial-gradient(820px 520px at 82% -12%, rgba(255,92,26,.18), transparent 62%),
+          radial-gradient(700px 480px at -10% 110%, rgba(211,42,18,.12), transparent 60%),
+          linear-gradient(165deg,#0c0d11,#08090b 60%);
+      }
+      .card {
+        width:min(400px,100%); padding:30px 26px 24px; border:1px solid var(--line); border-radius:22px;
+        background:linear-gradient(170deg, rgba(26,25,31,.98), rgba(12,12,16,.98));
+        box-shadow:0 50px 110px -50px #000, inset 0 1px 0 rgba(255,255,255,.06);
+        animation:rise .35s cubic-bezier(.2,.9,.2,1) both;
+      }
+      @keyframes rise { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:none} }
+      .brand { display:flex; align-items:center; gap:12px; margin-bottom:22px; }
+      .brand img { width:44px; height:44px; object-fit:contain; }
+      .brand strong { display:block; font-size:15px; letter-spacing:.18em; }
+      .brand small { display:block; font-size:9px; letter-spacing:.24em; color:var(--ember); margin-top:2px; }
+      h1 { font-size:19px; margin:0 0 6px; letter-spacing:-.01em; }
+      p.lead { color:var(--muted); font-size:12.5px; line-height:1.55; margin:0 0 18px; }
+      label { display:block; font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:#8d847a; margin-bottom:7px; }
+      input {
+        width:100%; height:46px; padding:0 14px; border-radius:12px; border:1px solid var(--line);
+        background:rgba(9,10,12,.9); color:var(--ink); font-size:15px; font-family:ui-monospace,Consolas,monospace;
+        letter-spacing:.02em; outline:none; transition:border-color .15s, box-shadow .15s;
+      }
+      input:focus { border-color:rgba(255,92,26,.6); box-shadow:0 0 0 4px rgba(255,92,26,.1); }
+      button {
+        width:100%; height:48px; margin-top:14px; border:0; border-radius:12px; cursor:pointer;
+        color:#fff; font-size:14px; font-weight:700; letter-spacing:.06em;
+        background:linear-gradient(140deg,#ff8a3d,#f64a11 48%,#c2200d);
+        box-shadow:0 18px 40px -22px rgba(255,92,26,.95), inset 0 1px 0 rgba(255,255,255,.3);
+        transition:filter .15s, transform .15s;
+      }
+      button:hover { filter:brightness(1.07); }
+      button:active { transform:translateY(1px); }
+      button[disabled] { opacity:.6; cursor:default; }
+      .err { margin-top:12px; font-size:12px; color:#ff9c96; min-height:16px; }
+      .hint { margin-top:16px; font-size:10.5px; color:var(--dim); line-height:1.6; }
+      .ok { color:#94e0b1; }
     </style>
   </head>
-  <body><span>LastMC</span></body>
+  <body>
+    <form class="card" id="form" autocomplete="off">
+      <div class="brand">
+        <img src="./preview/lastmc-fox.png" alt="" />
+        <div><strong>LASTMC</strong><small>SUNUCU PANELİ</small></div>
+      </div>
+      <h1>Panel girişi</h1>
+      <p class="lead">Devam etmek için panel şifresini gir.</p>
+      <label for="pw">Şifre</label>
+      <input id="pw" type="password" name="pw" inputmode="text" autofocus placeholder="••••••••" />
+      <button type="submit" id="btn">Giriş yap</button>
+      <div class="err" id="err" role="alert"></div>
+      <p class="hint">Şifreyi sunucu sahibinden al. Bu sayfa yalnızca yönlendirme içindir; asıl doğrulama panel sunucusunda yapılır.</p>
+    </form>
+    <script>
+      var HASH = '${customerHash}';
+      var form = document.getElementById('form');
+      var input = document.getElementById('pw');
+      var err = document.getElementById('err');
+      var btn = document.getElementById('btn');
+
+      async function sha256(text) {
+        var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+        return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+      }
+
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        err.textContent = '';
+        var value = input.value;
+        if (!value) { err.textContent = 'Şifre boş olamaz'; return; }
+        btn.disabled = true;
+        try {
+          var hash = await sha256(value);
+          if (hash === HASH) {
+            try { sessionStorage.setItem('lastmc.gate', '1'); } catch (_) {}
+            err.className = 'err ok';
+            err.textContent = 'Doğru — panele yönlendiriliyorsun…';
+            location.href = './panel/';
+          } else {
+            err.textContent = 'Şifre hatalı';
+            input.select();
+          }
+        } catch (_) {
+          err.textContent = 'Tarayıcı şifrelemeyi desteklemiyor';
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    </script>
+  </body>
 </html>
 `;
 
@@ -149,7 +246,7 @@ const download = `<!doctype html>
 
 mkdirSync(join(site, 'indir'), { recursive: true });
 writeFileSync(join(site, 'indir', 'index.html'), download);
-writeFileSync(join(site, 'index.html'), index);
+writeFileSync(join(site, 'index.html'), gate);
 writeFileSync(
   join(site, '404.html'),
   '<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Sayfa bulunamadı</title></head><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#08090b;color:#a89e94;font-family:system-ui,sans-serif;font-size:13px;text-align:center"><div><strong style="letter-spacing:.3em;color:#f3ede6">LASTMC</strong><p>Bu adreste bir sayfa yok.</p></div></body></html>',
