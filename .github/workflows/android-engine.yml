@@ -1,0 +1,141 @@
+name: LastMC Engine (APK)
+
+# PojavLauncher açık kaynak motoru + LastMC marka katmanı.
+# Amaç: ayrı Pojav kurulumu gerektirmeyen, oyunu kendi içinde çalıştıran APK.
+
+permissions:
+  contents: write
+
+on:
+  workflow_dispatch:
+
+env:
+  POJAV_REF: b12ad048157b3aa255d078c235dd4571e1900309
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: PojavLauncher kaynağını al (sabit sürüm)
+        run: |
+          git clone https://github.com/PojavLauncherTeam/PojavLauncher.git engine
+          cd engine
+          git checkout "$POJAV_REF"
+          git submodule update --init --recursive --depth 1
+
+      - name: JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: LTW kütüphanesi
+        run: |
+          cd engine/app_pojavlauncher/libs
+          wget -q https://github.com/PojavLauncherTeam/LTW/releases/latest/download/ltw-release.aar
+          ls -la
+
+      - name: JRE 8
+        uses: dawidd6/action-download-artifact@v9
+        continue-on-error: true
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          workflow: build.yml
+          workflow_conclusion: success
+          repo: PojavLauncherTeam/android-openjdk-build-multiarch
+          branch: buildjre8
+          name: jre8-pojav
+          path: engine/app_pojavlauncher/src/main/assets/components/jre
+
+      - name: JRE 17
+        uses: dawidd6/action-download-artifact@v9
+        continue-on-error: true
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          workflow: build.yml
+          workflow_conclusion: success
+          repo: PojavLauncherTeam/android-openjdk-build-multiarch
+          branch: buildjre17-21
+          name: jre17-pojav
+          path: engine/app_pojavlauncher/src/main/assets/components/jre-new
+
+      - name: JRE 21
+        uses: dawidd6/action-download-artifact@v9
+        continue-on-error: true
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          workflow: build.yml
+          workflow_conclusion: success
+          repo: PojavLauncherTeam/android-openjdk-build-multiarch
+          branch: buildjre17-21
+          name: jre21-pojav
+          path: engine/app_pojavlauncher/src/main/assets/components/jre-21
+
+      - name: Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11'
+
+      - name: LastMC marka katmanı
+        run: |
+          set -e
+          RES=engine/app_pojavlauncher/src/main/res
+          python3 - <<'PY'
+          import re, pathlib
+          res = pathlib.Path('engine/app_pojavlauncher/src/main/res')
+          strings = res / 'values' / 'strings.xml'
+          text = strings.read_text(encoding='utf-8')
+          text = re.sub(r'(<string name="app_name">)[^<]*(</string>)', r'\1LastMC\2', text)
+          text = re.sub(r'(<string name="app_short_name">)[^<]*(</string>)', r'\1LastMC\2', text)
+          strings.write_text(text, encoding='utf-8')
+
+          colors = res / 'values' / 'colors.xml'
+          if colors.exists():
+              c = colors.read_text(encoding='utf-8')
+              c = c.replace('<color name="background_app">#181818</color>', '<color name="background_app">#0B0C10</color>')
+              c = c.replace('<color name="background_status_bar">#242424</color>', '<color name="background_status_bar">#0B0C10</color>')
+              c = c.replace('<color name="background_bottom_bar">#232323</color>', '<color name="background_bottom_bar">#121317</color>')
+              c = c.replace('<color name="minebutton_color">#57CC33</color>', '<color name="minebutton_color">#FF5C1A</color>')
+              colors.write_text(c, encoding='utf-8')
+          PY
+          # İkonlar: Katmanlı ikon (anydpi) kaldırılır, tek PNG kullanılır
+          rm -rf "$RES/mipmap-anydpi-v26" || true
+          for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            n=${d%%:*}; s=${d##*:}
+            mkdir -p "$RES/mipmap-$n"
+            convert "$GITHUB_WORKSPACE/site-src/mobil/icons/icon-512.png" -resize ${s}x${s} "$RES/mipmap-$n/ic_launcher.png"
+            cp "$RES/mipmap-$n/ic_launcher.png" "$RES/mipmap-$n/ic_launcher_round.png"
+            cp "$RES/mipmap-$n/ic_launcher.png" "$RES/mipmap-$n/ic_launcher_foreground.png" 2>/dev/null || true
+          done
+
+      - name: JRE katmanları + motor derle
+        run: |
+          cd engine
+          bash scripts/languagelist_updater.sh || true
+          gradle :jre_lwjgl3glfw:build --no-daemon
+        env:
+          GRADLE_OPTS: '-Dorg.gradle.jvmargs=-Xmx4g'
+
+      - name: APK derle
+        run: |
+          cd engine
+          gradle :app_pojavlauncher:assembleDebug --no-daemon --stacktrace
+        env:
+          GRADLE_OPTS: '-Dorg.gradle.jvmargs=-Xmx4g'
+
+      - name: Paketle
+        run: |
+          set -e
+          mkdir -p out
+          APK=$(find engine/app_pojavlauncher/build/outputs/apk/debug -name '*.apk' | head -1)
+          echo "APK: $APK ($(stat -c%s "$APK") bayt)"
+          cp "$APK" out/LastMC-Engine.apk
+          cd out && sha256sum *.apk > SHA256SUMS-ENGINE.txt && cat SHA256SUMS-ENGINE.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LastMC-Engine
+          path: out/*
