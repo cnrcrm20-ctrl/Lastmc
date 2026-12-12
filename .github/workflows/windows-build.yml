@@ -61,7 +61,7 @@ jobs:
           }
 
       - name: Güncelleme manifesti (Ed25519 imzalı)
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
         shell: bash
         env:
           UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
@@ -71,10 +71,11 @@ jobs:
             exit 0
           fi
           printf '%s' "$UPDATE_SIGNING_KEY" > signing.pem
-          V="${GITHUB_REF_NAME#v}"
+          V="${{ github.event.inputs.version }}"
+          if [ -z "$V" ]; then V="${GITHUB_REF_NAME#v}"; fi
           VERSION="$V" \
           EXE_PATH="apps/launcher/release/LastMC-Setup-$V.exe" \
-          DOWNLOAD_URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/LastMC-Setup-$V.exe" \
+          DOWNLOAD_URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/windows-latest/LastMC-Setup-$V.exe" \
           SIGNING_KEY_FILE=signing.pem \
           node scripts/make-update-manifest.mjs
           rm -f signing.pem
