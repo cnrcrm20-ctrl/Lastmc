@@ -10,7 +10,7 @@
   !define MUI_WELCOMEPAGE_TITLE "LastMC kurulumu"
 !endif
 !ifndef MUI_WELCOMEPAGE_TEXT
-  !define MUI_WELCOMEPAGE_TEXT "Gens PvP launcher kurulacak. Kurulum klasörünü değiştirebilir, masaüstü kısayolu oluşturabilirsin."
+  !define MUI_WELCOMEPAGE_TEXT "LastMC launcher kurulacak. Kurulum klasörünü değiştirebilir, masaüstü kısayolu oluşturabilirsin."
 !endif
 !ifndef MUI_FINISHPAGE_TITLE
   !define MUI_FINISHPAGE_TITLE "Kurulum tamamlandı"

@@ -89,3 +89,9 @@ Build çıktıları DOM'a basılıyor mu, import sırasında çöküyor mu:
 - `SupabaseStore` birim testleri: 5/5 (getDoc, putDoc revizyon + service_role başlığı, countAudit, planMigrations, init hata mesajı).
 - Şema `lastmc` projesine (eu-central-1, ref `nmjxywraslseartjrttu`) uygulandı; 5 tablo doğrulandı.
 - **Test edilemedi:** canlı Supabase bağlantısı. Sandbox yalnızca github/npm/pypi'ye çıkabildiği için `*.supabase.co` erişimi yok; gerçek uçtan uca doğrulama sunucuda yapılmalı.
+
+## v2.0.2 — çevrimdışı config, otomatik Java, marka metni
+- `bundled` config durumu: ağ + önbellek yokken gömülü varsayılan kullanılır, oyun engellenmez (birim testi eklendi).
+- Otomatik Java: `ensureJava()` Adoptium'dan Temurin JRE indirir + PowerShell `Expand-Archive` ile açar.
+  **Test edilmedi:** gerçek indirme/kurulum (sandbox'ta Windows ve dış ağ yok); kod yolu tip kontrolünden geçti.
+- Launcher başlığı artık `branding.serverName` (varsayılan "SUNUCU API"), panelden düzenlenebilir.

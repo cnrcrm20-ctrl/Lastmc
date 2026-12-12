@@ -69,6 +69,8 @@ export type ResourcePack = z.infer<typeof ResourcePackSchema>;
 export const BrandingSchema = z.object({
   logoUrl: z.string().max(1000).nullable(),
   heroUrl: z.string().max(1000).nullable(),
+  /** Launcher başlığında görünen sunucu adı (panelden düzenlenir). */
+  serverName: z.string().max(40).nullable().optional(),
 });
 export type Branding = z.infer<typeof BrandingSchema>;
 
@@ -112,7 +114,7 @@ export const DEFAULT_SETTINGS: Settings = {
   server: { host: 'oyna.lastmc.com.tr', port: 25565 },
   memory: { options: [2, 3, 4, 5, 6, 7, 8], default: 4 },
   links: { discord: 'https://discord.gg/vAnTS8nqD', website: null },
-  branding: { logoUrl: null, heroUrl: null },
+  branding: { logoUrl: null, heroUrl: null, serverName: null },
   defaultVersion: '1.21.11',
   cache: { ttlHours: 24 },
   update: { manifestUrl: null },

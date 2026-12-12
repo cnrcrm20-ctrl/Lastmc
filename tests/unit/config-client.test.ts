@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { ConfigClient, MemoryCacheStore } from '@lastmc/config-client';
+import { ConfigClient, LAUNCHER_DEFAULT_CONFIG, MemoryCacheStore } from '@lastmc/config-client';
 import { DEFAULT_SETTINGS, LaunchConfigSchema, type LaunchConfig } from '@lastmc/contracts';
 
 function makeConfig(overrides: Partial<LaunchConfig> = {}): LaunchConfig {
@@ -104,5 +104,22 @@ describe('ConfigClient durum makinesi', () => {
     });
     const resolved = await client.resolve();
     expect(resolved.playBlocked).toBe(true);
+  });
+});
+
+describe('çevrimdışı varsayılan (bundled)', () => {
+  it('ağ ve önbellek yoksa gömülü config kullanılır ve oyun engellenmez', async () => {
+    const client = new ConfigClient({
+      fetcher: async () => {
+        throw new Error('offline');
+      },
+      cache: new MemoryCacheStore(),
+      defaults: { ...LAUNCHER_DEFAULT_CONFIG },
+    });
+    const resolved = await client.resolve();
+    expect(resolved.state).toBe('bundled');
+    expect(resolved.playBlocked).toBe(false);
+    expect(resolved.config?.versions.length).toBeGreaterThan(0);
+    expect(resolved.message).toContain('varsayılan');
   });
 });

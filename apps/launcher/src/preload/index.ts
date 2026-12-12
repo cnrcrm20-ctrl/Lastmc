@@ -15,6 +15,7 @@ const api = {
   serverStatus: (fresh = false) => ipcRenderer.invoke('server:status', fresh),
   javaList: () => ipcRenderer.invoke('java:list'),
   detectJava: (versionId: string) => ipcRenderer.invoke('java:detect', versionId),
+  installJava: (versionId: string) => ipcRenderer.invoke('java:install', versionId),
   openPath: (which: 'logs' | 'game' | 'userData') => ipcRenderer.invoke('app:openPath', which),
   clearCache: () => ipcRenderer.invoke('cache:clear'),
   openLink: (url: string) => ipcRenderer.invoke('links:open', url),
