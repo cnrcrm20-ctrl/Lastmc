@@ -6,9 +6,10 @@
  */
 import { readdirSync, readFileSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, relative, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { deflateRawSync } from 'node:zlib';
 
-const root = dirname(new URL(import.meta.url).pathname);
+const root = dirname(fileURLToPath(import.meta.url));
 const src = join(root, '..', 'apps', 'launcher', 'build', 'ui-pack');
 const out = join(root, '..', 'apps', 'launcher', 'build', 'lastmc-ui.zip');
 const skip = new Set(['package-note.txt']);
