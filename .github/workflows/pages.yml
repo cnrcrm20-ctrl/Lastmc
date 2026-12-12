@@ -18,23 +18,35 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - name: Tip denetimi
-        run: npm run typecheck
-      - name: Build (paneller + launcher)
-        run: npm run build
-      - name: Renderer smoke testi
-        run: node tests/renderer-smoke.mjs
-      - name: Statik site üret
-        run: node scripts/build-site.mjs
-        env:
-          OWNER_PANEL_SLUG: ${{ secrets.OWNER_PANEL_SLUG || 'yonetim-9f4c2a' }}
-          CUSTOMER_PANEL_PASSWORD: ${{ secrets.CUSTOMER_PANEL_PASSWORD || 'j7HZ3GRQ10TwjW0_2' }}
+      - name: Site kapalı
+        run: |
+          mkdir -p site
+          cat > site/index.html <<'HTML'
+          <!doctype html>
+          <html lang="tr">
+          <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+          <meta name="robots" content="noindex, nofollow">
+          <title>LastMC · kapalı</title>
+          <style>
+            html,body{height:100%;margin:0;background:#0b0b0d;color:#f2ede7;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-items:center}
+            main{max-width:420px;padding:32px;text-align:center}
+            h1{margin:0 0 12px;font-size:20px;letter-spacing:.02em}
+            p{margin:0;color:#8a8380;font-size:14px;line-height:1.6}
+            .bar{width:44px;height:3px;background:#e2571f;border-radius:2px;margin:0 auto 20px}
+          </style>
+          </head>
+          <body>
+          <main>
+            <div class="bar"></div>
+            <h1>Bu yayın kapatıldı</h1>
+            <p>Paneller ve indirme sayfası devre dışı bırakıldı.</p>
+          </main>
+          </body>
+          </html>
+          HTML
+          cp site/index.html site/404.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
