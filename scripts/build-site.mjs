@@ -69,7 +69,6 @@ writeFileSync(ownerIndex, ownerHtml);
 writeFileSync(join(site, '.nojekyll'), '');
 
 const DL = 'https://github.com/cnrcrm20-ctrl/Lastmc/releases/download/windows-latest/LastMC-Setup.exe';
-const APK = 'https://github.com/cnrcrm20-ctrl/Lastmc/releases/download/android-latest/LastMC-Mobil.apk';
 
 // Kök adres: şifre kapısı → doğruysa müşteri paneline gider.
 // Not: Bu kapı istemci tarafında çalışır (statik site). Gerçek doğrulama API sunucusunda.
@@ -232,7 +231,6 @@ const download = `<!doctype html>
       <p>İndirme birkaç saniye içinde başlar. Başlamazsa aşağıdaki tuşa bas.</p>
       <div class="bar"><span></span></div>
       <a class="btn" id="dl" href="${DL}" download>Tekrar başlat</a>
-      <a class="btn btn-alt" href="../apk/">Android APK indir</a>
       <small>
         Windows kurulum dosyası (≈126 MB). SmartScreen uyarısı görürsen “Daha fazla bilgi → Yine de çalıştır”.
         SHA256: <a href="https://github.com/cnrcrm20-ctrl/Lastmc/releases" style="color:#a89e94">yayın sayfası</a>.
@@ -258,16 +256,6 @@ if (existsSync(mobilSrc)) {
 } else {
   console.warn('[site] site-src/mobil bulunamadı — mobil sayfa atlandı');
 }
-
-const apkPage = download
-  .split(DL).join(APK)
-  .replace('LastMC indiriliyor…', 'LastMC Mobil indiriliyor…')
-  .replace('Windows kurulum dosyası (≈126 MB)', 'Android APK (≈0,5 MB)')
-  .replace('SmartScreen uyarısı görürsen “Daha fazla bilgi → Yine de çalıştır”.', 'Kurulumda “bilinmeyen kaynak” uyarısı çıkarsa izin ver.')
-  .replace('<a class="btn btn-alt" href="../apk/">Android APK indir</a>', '<a class="btn btn-alt" href="../indir/">Windows kurulumu</a>');
-
-mkdirSync(join(site, 'apk'), { recursive: true });
-writeFileSync(join(site, 'apk', 'index.html'), apkPage);
 
 mkdirSync(join(site, 'indir'), { recursive: true });
 writeFileSync(join(site, 'indir', 'index.html'), download);
