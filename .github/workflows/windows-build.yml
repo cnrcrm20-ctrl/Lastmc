@@ -91,12 +91,15 @@ jobs:
         shell: pwsh
         run: Get-Content apps/launcher/release/SHA256SUMS.txt
 
-      - name: GitHub Release (v* etiketi)
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: GitHub Release (windows-latest)
         uses: softprops/action-gh-release@v2
         with:
-          name: LastMC ${{ github.ref_name }}
-          generate_release_notes: true
+          tag_name: windows-latest
+          name: Windows · LastMC
+          body: |
+            LastMC Windows kurulumu — her zaman en son sürüm.
+            Sürüm: ${{ github.ref_name }}
+          generate_release_notes: false
           files: |
             apps/launcher/release/*.exe
             apps/launcher/release/SHA256SUMS.txt

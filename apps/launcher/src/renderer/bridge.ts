@@ -122,7 +122,7 @@ const FALLBACK_CONFIG: LaunchConfig = {
   ],
   resourcePack: null,
   branding: { logoUrl: null, heroUrl: null },
-  update: { manifestUrl: 'https://github.com/cnrcrm20-ctrl/Lastmc/releases/latest/download/update.json' },
+  update: { manifestUrl: 'https://github.com/cnrcrm20-ctrl/Lastmc/releases/download/windows-latest/update.json' },
   cache: { ttlHours: 24 },
   updatedAt: '2026-01-01T00:00:00.000Z',
 };

@@ -92,7 +92,7 @@ Artifact'ı telefondan bile indirebilirsiniz; çalıştırmak için Windows gere
 ## Uzaktan güncelleme (GitHub Releases)
 
 1. `scripts/make-update-manifest.mjs` release asset'i `update.json` üretir (Ed25519 imzalı).
-2. Launcher varsayılan manifest adresi: `https://github.com/cnrcrm20-ctrl/Lastmc/releases/latest/download/update.json`.
+2. Launcher varsayılan manifest adresi: `https://github.com/cnrcrm20-ctrl/Lastmc/releases/download/windows-latest/update.json`.
 3. İmza anahtarı: `keys/update-private.pem` (git'e girmez — `.gitignore`). GitHub'da
    **Settings → Secrets and variables → Actions → New secret** → ad: `UPDATE_SIGNING_KEY` → içerik: dosyanın tamamı.
    Secret yoksa workflow `update.json` üretmez, launcher normal çalışır.
