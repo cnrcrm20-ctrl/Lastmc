@@ -20,6 +20,7 @@ jobs:
     steps:
       - name: Site kapalı
         run: |
+          rm -rf site
           mkdir -p site
           cat > site/index.html <<'HTML'
           <!doctype html>
