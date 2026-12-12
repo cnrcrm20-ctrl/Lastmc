@@ -15,6 +15,9 @@
 !ifndef MUI_FINISHPAGE_TITLE
   !define MUI_FINISHPAGE_TITLE "Kurulum tamamlandı"
 !endif
+!ifndef MUI_FINISHPAGE_TEXT
+  !define MUI_FINISHPAGE_TEXT "LastMC kuruldu. Sunucu adı ve tüm ayarlar panelden yönetilir; launcher açıldığında güncel yapılandırmayı kendisi çeker."
+!endif
 !ifndef MUI_FINISHPAGE_RUN_TEXT
   !define MUI_FINISHPAGE_RUN_TEXT "LastMC'yi şimdi başlat"
 !endif
