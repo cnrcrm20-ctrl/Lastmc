@@ -110,3 +110,10 @@ Build çıktıları DOM'a basılıyor mu, import sırasında çöküyor mu:
   (diğer anahtarlar korunur, birim testleri mevcut).
   **Test edilmedi:** gerçek istemcide görsel doğrulama (bu ortamda Minecraft yok).
 - Uzak güncelleme: `update.json` (Ed25519) üretimi + verification yerel olarak doğrulandı (imza geçerli).
+
+## v2.2.0 — arayüz paketi v2 (her açılışta zorla etkin)
+- Paket 30 dosyaya çıktı: panorama (6 yüz) + panorama_overlay, LASTMC logosu, edition gizleme,
+  buton alanları (text field, slider, tab, checkbox) koyu/turuncu tema, splash, dil dosyaları.
+- Her başlatmada `options.txt` → `resourcePacks` + `incompatibleResourcePacks` yeniden yazılır;
+  kullanıcı paketi kapatsa bile sonraki açılışta tekrar etkin (kullanıcı ayarları korunur).
+  **Test edilmedi:** istemci içinde görsel doğrulama (bu ortamda Minecraft yok).

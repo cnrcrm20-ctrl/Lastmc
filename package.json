@@ -1,6 +1,6 @@
 {
   "name": "lastmc",
-  "version": "2.1.2",
+  "version": "2.2.0",
   "private": true,
   "description": "LastMC Launcher + yönetim altyapısı (launcher, backend API, owner/customer panelleri)",
   "license": "GPL-3.0-or-later",
