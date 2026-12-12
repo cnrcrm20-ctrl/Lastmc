@@ -14,3 +14,6 @@ keys/
 
 # GitHub Pages çıktısı (workflow üretir)
 site/
+
+# Güncelleme imza özel anahtarı — ASLA commit edilmez
+keys/update-private.pem

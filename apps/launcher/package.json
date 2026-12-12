@@ -1,13 +1,13 @@
 {
   "name": "@lastmc/launcher",
-  "version": "2.0.4",
+  "version": "2.0.5",
   "private": true,
   "description": "LastMC Launcher (Electron)",
   "author": "LastMC",
   "type": "module",
   "main": "dist-electron/main.cjs",
   "scripts": {
-    "build": "npm run build:renderer && npm run build:electron",
+    "build": "npm run build:renderer && node ../../scripts/build-ui-pack.mjs && npm run build:electron",
     "build:renderer": "vite build",
     "build:electron": "node ../../scripts/build-electron.mjs",
     "start": "electron .",

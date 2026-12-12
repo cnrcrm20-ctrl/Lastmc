@@ -60,12 +60,32 @@ jobs:
             "$($_.Name)  sha256=$hash" | Tee-Object -FilePath apps/launcher/release/SHA256SUMS.txt -Append
           }
 
+      - name: Güncelleme manifesti (Ed25519 imzalı)
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: |
+          if [ -z "$UPDATE_SIGNING_KEY" ]; then
+            echo "UPDATE_SIGNING_KEY tanımlı değil — update.json üretilmedi (launcher yine de çalışır)."
+            exit 0
+          fi
+          printf '%s' "$UPDATE_SIGNING_KEY" > signing.pem
+          V="${GITHUB_REF_NAME#v}"
+          VERSION="$V" \
+          EXE_PATH="apps/launcher/release/LastMC-Setup-$V.exe" \
+          DOWNLOAD_URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/LastMC-Setup-$V.exe" \
+          SIGNING_KEY_FILE=signing.pem \
+          node scripts/make-update-manifest.mjs
+          rm -f signing.pem
+
       - uses: actions/upload-artifact@v4
         with:
           name: LastMC-windows
           path: |
             apps/launcher/release/*.exe
             apps/launcher/release/SHA256SUMS.txt
+            update.json
 
       - name: Özet
         shell: pwsh
@@ -80,3 +100,5 @@ jobs:
           files: |
             apps/launcher/release/*.exe
             apps/launcher/release/SHA256SUMS.txt
+            update.json
+          fail_on_unmatched_files: false

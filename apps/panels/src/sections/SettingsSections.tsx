@@ -199,7 +199,7 @@ export function ServerSection({ overview, onChange }: Props) {
     <Card title="Sunucu ve başlatma ayarları">
       <div className="grid-2">
         <Field label="Sunucu adresi">
-          <input value={host} onChange={(e) => setHost(e.target.value)} placeholder="oyna.lastmc.com.tr" />
+          <input value={host} onChange={(e) => setHost(e.target.value)} placeholder="oyna.lastm.com.tr" />
         </Field>
         <Field label="Port">
           <input value={port} onChange={(e) => setPort(e.target.value)} inputMode="numeric" />
