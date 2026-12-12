@@ -1,6 +1,6 @@
 {
   "name": "@lastmc/launcher",
-  "version": "2.1.2",
+  "version": "2.2.0",
   "private": true,
   "description": "LastMC Launcher (Electron)",
   "author": "LastMC",
