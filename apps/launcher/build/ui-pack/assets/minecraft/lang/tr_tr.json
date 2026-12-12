@@ -1,0 +1,16 @@
+{
+  "menu.game": "SUNUCU MENÜSÜ",
+  "menu.options": "AYARLAR",
+  "menu.quit": "ÇIKIŞ",
+  "menu.disconnect": "SUNUCUDAN AYRIL",
+  "menu.multiplayer": "SUNUCULAR",
+  "menu.singleplayer": "TEK OYUNCU",
+  "menu.returnToMenu": "SUNUCUDAN AYRIL",
+  "menu.returnToGame": "OYUNA DÖN",
+  "menu.server_links.title": "SUNUCU LİNKLERİ",
+  "connect.connecting": "Sunucuya bağlanılıyor…",
+  "connect.joining": "Sunucuya katılıyorsun…",
+  "multiplayer.status.cannot_connect": "Sunucuya ulaşılamadı",
+  "resourcePack.downloading": "LastMC arayüzü indiriliyor…",
+  "resourcePack.progress": "Paket indiriliyor: %s"
+}

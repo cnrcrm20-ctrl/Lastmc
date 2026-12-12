@@ -26,7 +26,7 @@ describe('SettingsService', () => {
     const service = new SettingsService(store, env, log);
     const config = await service.buildLaunchConfig();
     expect(config.schemaVersion).toBe(1);
-    expect(config.server.host).toBe('oyna.lastmc.com.tr');
+    expect(config.server.host).toBe('oyna.lastm.com.tr');
     expect(config.versions.length).toBeGreaterThan(0);
     expect(config.defaultVersion).toBe('1.21.11');
   });

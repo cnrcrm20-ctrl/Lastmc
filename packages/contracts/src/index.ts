@@ -111,7 +111,7 @@ export const DEFAULT_SETTINGS: Settings = {
   status: 'active',
   maintenance: false,
   notice: null,
-  server: { host: 'oyna.lastmc.com.tr', port: 25565 },
+  server: { host: 'oyna.lastm.com.tr', port: 25565 },
   memory: { options: [2, 3, 4, 5, 6, 7, 8], default: 4 },
   links: { discord: 'https://discord.gg/vAnTS8nqD', website: null },
   branding: { logoUrl: null, heroUrl: null, serverName: null },

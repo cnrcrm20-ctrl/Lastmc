@@ -20,7 +20,7 @@ const base = {
   rootDir: 'C:/game',
   nickname: 'Steve',
   maxMemoryMb: 4096,
-  server: { host: 'oyna.lastmc.com.tr', port: 25565 },
+  server: { host: 'oyna.lastm.com.tr', port: 25565 },
 };
 
 describe('launch komutu', () => {
@@ -32,7 +32,7 @@ describe('launch komutu', () => {
   it('sunucuya otomatik bağlanma argümanlarını ekler', () => {
     const { args } = buildLaunchCommand(base);
     expect(args).toContain('--server');
-    expect(args).toContain('oyna.lastmc.com.tr');
+    expect(args).toContain('oyna.lastm.com.tr');
     expect(args).toContain('--port');
     expect(args).toContain('25565');
   });

@@ -13,7 +13,7 @@ export const LAUNCHER_DEFAULT_CONFIG: LaunchConfig = {
   status: 'active',
   maintenance: false,
   notice: null,
-  server: { host: 'oyna.lastmc.com.tr', port: 25565 },
+  server: { host: 'oyna.lastm.com.tr', port: 25565 },
   versions: [
     { id: '1.21.11', label: '1.21.11', active: true, recommended: true },
     { id: '1.21.4', label: '1.21.4', active: true, recommended: false },
@@ -39,7 +39,7 @@ export const LAUNCHER_DEFAULT_CONFIG: LaunchConfig = {
   ],
   resourcePack: null,
   branding: { logoUrl: null, heroUrl: null, serverName: null },
-  update: { manifestUrl: null },
+  update: { manifestUrl: 'https://github.com/cnrcrm20-ctrl/Lastmc/releases/latest/download/update.json' },
   cache: { ttlHours: 24 },
   updatedAt: '2026-01-01T00:00:00.000Z',
 };

@@ -3,13 +3,18 @@
  * Güvenlik: contextIsolation açık, nodeIntegration kapalı, yalnızca allowlist IPC.
  */
 import { app, BrowserWindow, ipcMain, nativeTheme, shell } from 'electron';
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { DEFAULT_UPDATE_PUBLIC_KEY } from '../shared/update-key';
 import { ConfigClient, LAUNCHER_DEFAULT_CONFIG, LastmcApiClient, type ResolvedConfig } from '@lastmc/config-client';
 import {
   detectJava,
   ensureJava,
   findJavaBinary,
+  parseOptions,
+  parsePackList,
+  upsertPack,
+  updateOptionsResourcePacks,
   installResourcePack,
   installVersion,
   launchMinecraft,
@@ -28,7 +33,7 @@ const APP_VERSION = '1.0.0';
 /** Merkezi yapılandırma noktası — API adresi yalnızca burada tanımlı. */
 const API_BASE_URL = process.env.LASTMC_API_URL ?? 'https://panel.lastmc.com.tr';
 /** Launcher'a gömülü güncelleme doğrulama anahtarı (özel anahtar ASLA gömülmez). */
-const UPDATE_PUBLIC_KEY = process.env.LASTMC_UPDATE_PUBLIC_KEY ?? '';
+const UPDATE_PUBLIC_KEY = process.env.LASTMC_UPDATE_PUBLIC_KEY || DEFAULT_UPDATE_PUBLIC_KEY;
 
 const isDev = !app.isPackaged;
 
@@ -157,6 +162,45 @@ async function showLoadError(detail: string): Promise<void> {
       <p style="color:#a89e94;font-size:13px;line-height:1.6">Arayüz yüklenemedi. Uygulamayı kapatıp yeniden açmayı dene.<br><small style="color:#6f665e">${detail.replace(/[<>&]/g, '')}</small></p>
     </div></body></html>`;
   await mainWindow?.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`).catch(() => undefined);
+}
+
+/**
+ * Oyun içi LastMC arayüz paketini (ana menü arka planı, logo, buton dokuları)
+ * örneğin kaynak paketlerine kurar ve options.txt'te etkinleştirir.
+ * Kullanıcının diğer kaynak paketleri ve ayarları korunur.
+ */
+function installUiPack(rootDir: string, versionId: string): void {
+  const bundled = app.isPackaged
+    ? join(process.resourcesPath, 'ui', 'lastmc-ui.zip')
+    : join(__dirname, '..', 'build', 'lastmc-ui.zip');
+  if (!existsSync(bundled)) {
+    log.warn('Arayüz paketi bulunamadı', { bundled });
+    return;
+  }
+
+  const packsDir = join(rootDir, 'resourcepacks');
+  mkdirSync(packsDir, { recursive: true });
+  const target = join(packsDir, 'lastmc-ui.zip');
+  const same = existsSync(target) && statSync(target).size === statSync(bundled).size;
+  if (!same) copyFileSync(bundled, target);
+
+  const gameDir = join(rootDir, 'instances', versionId);
+  mkdirSync(gameDir, { recursive: true });
+  const optionsPath = join(gameDir, 'options.txt');
+  const current = existsSync(optionsPath) ? readFileSync(optionsPath, 'utf8') : '';
+  const enabled = parsePackList(parseOptions(current).get('resourcePacks'));
+  const nextPacks = upsertPack(enabled, 'lastmc-ui.zip', true);
+  let next = updateOptionsResourcePacks(current, nextPacks);
+
+  // pack_format farkı yüzünden "uyumsuz" sayılırsa yine de etkin kalsın.
+  const incompatible = parsePackList(parseOptions(next).get('incompatibleResourcePacks'));
+  const forced = upsertPack(incompatible, 'lastmc-ui.zip', true);
+  const forcedLine = `incompatibleResourcePacks:${JSON.stringify(forced)}`;
+  next = /^incompatibleResourcePacks:/m.test(next)
+    ? next.replace(/^incompatibleResourcePacks:.*$/m, forcedLine)
+    : `${next.replace(/\n?$/, '\n')}${forcedLine}\n`;
+  writeFileSync(optionsPath, next);
+  log.info('Arayüz paketi hazır', { path: target, copied: !same });
 }
 
 function send(channel: string, payload: unknown): void {
@@ -290,7 +334,7 @@ function registerIpc(): void {
   });
 
   ipcMain.handle('server:status', async (_event, fresh: boolean) => {
-    const server = lastConfig?.config?.server ?? { host: 'oyna.lastmc.com.tr', port: 25565 };
+    const server = lastConfig?.config?.server ?? { host: 'oyna.lastm.com.tr', port: 25565 };
     const status = await pingServer(server.host, server.port, { timeoutMs: 4500 });
     log.info('Sunucu durumu', { online: status.online, players: status.players, latencyMs: status.latencyMs });
     void fresh;
@@ -385,6 +429,9 @@ function registerIpc(): void {
         shouldAbort: () => cancelRequested,
         onProgress: (update) => send('launch:progress', update),
       });
+
+      // Oyun içi arayüz (menü arka planı, logo, butonlar)
+      installUiPack(rootDir, request.versionId);
 
       const pack = resolved.config.resourcePack;
       if (pack) {

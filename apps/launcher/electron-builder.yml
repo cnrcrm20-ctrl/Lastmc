@@ -21,6 +21,11 @@ asar: true
 asarUnpack:
   - dist/renderer/**/*
 
+# Oyun içi arayüz paketi (kaynak paket) — kurulumda uygulama klasörüne kopyalanır.
+extraResources:
+  - from: build/lastmc-ui.zip
+    to: ui/lastmc-ui.zip
+
 win:
   target:
     - target: nsis

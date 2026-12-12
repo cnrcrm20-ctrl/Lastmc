@@ -88,3 +88,18 @@ yine zorunlu kalır.
 build → EXE → SHA256 listesi → artifact (`LastMC-windows`).
 
 Artifact'ı telefondan bile indirebilirsiniz; çalıştırmak için Windows gerekir.
+
+## Uzaktan güncelleme (GitHub Releases)
+
+1. `scripts/make-update-manifest.mjs` release asset'i `update.json` üretir (Ed25519 imzalı).
+2. Launcher varsayılan manifest adresi: `https://github.com/cnrcrm20-ctrl/Lastmc/releases/latest/download/update.json`.
+3. İmza anahtarı: `keys/update-private.pem` (git'e girmez — `.gitignore`). GitHub'da
+   **Settings → Secrets and variables → Actions → New secret** → ad: `UPDATE_SIGNING_KEY` → içerik: dosyanın tamamı.
+   Secret yoksa workflow `update.json` üretmez, launcher normal çalışır.
+4. Açık anahtar `apps/launcher/src/shared/update-key.ts` içinde gömülüdür.
+5. Zorunlu güncelleme: workflow'a `MANDATORY=true`, eski istemcileri kesmek için `MIN_SUPPORTED=x.y.z` env'i eklenebilir.
+
+## Oyun içi arayüz paketi
+
+`apps/launcher/build/ui-pack/` → `scripts/build-ui-pack.mjs` zips → `build/lastmc-ui.zip` → kurulumda `resources/ui/lastmc-ui.zip`
+→ launcher örneğe kurar ve `options.txt` içinde etkinleştirir (kullanıcı paketleri korunur).

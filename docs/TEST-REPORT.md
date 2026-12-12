@@ -102,3 +102,11 @@ Build çıktıları DOM'a basılıyor mu, import sırasında çöküyor mu:
 - Sunucuya otomatik bağlanma (`--server` / `--port` / `quickPlayMultiplayer`) testle sabitlendi.
 - Java bir kez kurulduktan sonra `runtime` klasöründen otomatik bulunur; ikinci kez indirilmez.
 - Açılış ekranı yenilendi (tilki halo, blok ızgarası, LASTMC + SUNUCU API, adım göstergesi).
+
+## v2.0.5 — sunucu adresi, oyun içi arayüz paketi, uzak güncelleme
+- Varsayılan sunucu: `oyna.lastm.com.tr:25565` (panelden değiştirilebilir).
+- Oyun içi paket: panorama (6 yüz), logo, buton spriteları, splash ve dil dosyaları üretildi; zip 384 KB.
+  Launcher paketi örneğe kurup `options.txt` → `resourcePacks` + `incompatibleResourcePacks` satırlarını günceller
+  (diğer anahtarlar korunur, birim testleri mevcut).
+  **Test edilmedi:** gerçek istemcide görsel doğrulama (bu ortamda Minecraft yok).
+- Uzak güncelleme: `update.json` (Ed25519) üretimi + verification yerel olarak doğrulandı (imza geçerli).
