@@ -123,8 +123,38 @@ function createWindow(): void {
   });
 
   const devUrl = process.env.LASTMC_RENDERER_URL;
-  if (isDev && devUrl) void mainWindow.loadURL(devUrl);
-  else void mainWindow.loadFile(join(__dirname, '../renderer/index.html'));
+  if (isDev && devUrl) {
+    void mainWindow.loadURL(devUrl);
+  } else {
+    // Paketlenmiş uygulamada renderer `dist/renderer` altındadır; eski sürümlerde
+    // yol yanlış hesaplandığı için pencere siyah kalıyordu. Adayları sırayla dene.
+    const candidates = [
+      join(__dirname, '../dist/renderer/index.html'),
+      join(__dirname, '../renderer/index.html'),
+    ];
+    const entry = candidates.find((file) => existsSync(file)) ?? candidates[0]!;
+    log.info('Renderer yükleniyor', { entry });
+    void mainWindow.loadFile(entry).catch((err: Error) => {
+      log.error('Renderer yüklenemedi', { error: err.message, entry });
+      void showLoadError(err.message);
+    });
+  }
+
+  // Siyah ekran yerine anlaşılır hata sayfası.
+  mainWindow.webContents.on('did-fail-load', (_event, code, description, url) => {
+    if (code === -3) return; // kullanıcı iptal etti
+    log.error('Sayfa yüklenemedi', { code, description, url });
+    void showLoadError(`${description} (${code})`);
+  });
+}
+
+async function showLoadError(detail: string): Promise<void> {
+  const html = `<html><body style="margin:0;height:100vh;display:grid;place-items:center;background:#08090b;color:#f6f1eb;font-family:Segoe UI,system-ui,sans-serif;text-align:center">
+    <div style="max-width:420px;padding:24px">
+      <div style="letter-spacing:.34em;font-weight:800;font-size:13px">LASTMC</div>
+      <p style="color:#a89e94;font-size:13px;line-height:1.6">Arayüz yüklenemedi. Uygulamayı kapatıp yeniden açmayı dene.<br><small style="color:#6f665e">${detail.replace(/[<>&]/g, '')}</small></p>
+    </div></body></html>`;
+  await mainWindow?.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`).catch(() => undefined);
 }
 
 function send(channel: string, payload: unknown): void {
