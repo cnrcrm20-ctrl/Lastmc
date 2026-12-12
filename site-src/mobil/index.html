@@ -130,7 +130,7 @@
   </head>
   <body>
     <div class="top">
-      <img src="../preview/lastmc-fox.png" alt="" />
+      <img src="./icons/icon-192.png" alt="" />
       <div class="word">LAST<span>MC</span></div>
       <div class="tag">MOBİL</div>
     </div>
@@ -156,7 +156,8 @@
           <b id="version">1.21.11</b>
         </div>
       </div>
-      <button class="cta" id="refreshBtn" type="button">DURUMU YENİLE</button>
+      <button class="cta" id="playBtn" type="button">POJAV'DA OYNA</button>
+      <button class="ghost" id="refreshBtn" type="button">DURUMU YENİLE</button>
     </section>
 
     <div class="section-title"><h2>SÜRÜMLER</h2></div>
@@ -287,6 +288,21 @@
             setStatus('idle', 'Durum alınamadı — tekrar dene', null);
           });
       }
+
+      // APK içinde miyiz? (Android WebView köprüsü)
+      var inApp = !!(window.LastMCAndroid && window.LastMCAndroid.openPojav);
+      if (inApp) {
+        document.getElementById('playBtn').textContent = 'OYNA';
+        document.querySelector('.top .tag').textContent = 'ANDROID';
+      }
+
+      document.getElementById('playBtn').addEventListener('click', function () {
+        if (inApp) {
+          window.LastMCAndroid.openPojav();
+        } else {
+          window.open('https://github.com/PojavLauncherTeam/PojavLauncher/releases/latest', '_blank', 'noopener');
+        }
+      });
 
       document.getElementById('refreshBtn').addEventListener('click', function () {
         lastCheck = 0;
