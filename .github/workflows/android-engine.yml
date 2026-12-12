@@ -149,8 +149,8 @@ jobs:
       - name: Release (engine-latest)
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: engine-latest
-          name: LastMC Engine (Pojav motoru gömülü)
+          tag_name: android-latest
+          name: Android · LastMC
           body: |
             PojavLauncher açık kaynak motoru + LastMC marka katmanı.
             Ayrı PojavLauncher kurulumu gerekmez; motor APK içindedir.

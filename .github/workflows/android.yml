@@ -67,10 +67,15 @@ jobs:
           name: LastMC-APK
           path: out/*
 
-      - name: GitHub Release (v* etiketi)
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: GitHub Release (android-latest)
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: android-latest
+          name: Android · LastMC
+          generate_release_notes: false
+          body: |
+            LastMC Android uygulaması — her zaman en son sürüm.
+            Sürüm: ${{ github.ref_name }}
           files: |
             out/*.apk
             out/SHA256SUMS-APK.txt
