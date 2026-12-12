@@ -50,7 +50,7 @@ mkdirSync(publicDir, { recursive: true });
 mkdirSync(join(appDir, 'storage'), { recursive: true });
 
 // 1) API paketi
-const bundlePath = join(serverDir, 'server.mjs');
+const bundlePath = join(serverDir, 'core.cjs');
 console.log('[dist] API paketleniyor…');
 execFileSync(
   'npx',
@@ -60,12 +60,11 @@ execFileSync(
     '--bundle',
     '--platform=node',
     '--target=node20',
-    '--format=esm',
+    '--format=cjs',
     '--minify',
     '--legal-comments=none',
     '--log-level=warning',
     `--outfile=${bundlePath}`,
-    '--banner:js=import { createRequire as __cr } from "node:module"; const require = __cr(import.meta.url);',
   ],
   { cwd: root, stdio: 'inherit' },
 );
@@ -77,7 +76,7 @@ if (!skipObfuscate) {
   const result = JavaScriptObfuscator.obfuscate(code, {
     compact: true,
     target: 'node',
-    sourceType: 'module',
+    sourceType: 'script',
     controlFlowFlattening: true,
     controlFlowFlatteningThreshold: 0.4,
     deadCodeInjection: false,
@@ -95,6 +94,56 @@ if (!skipObfuscate) {
   });
   writeFileSync(bundlePath, result.getObfuscatedCode());
 }
+
+
+// 2b) Şifreli çekirdek: kod diskte okunabilir biçimde durmaz.
+//     core.dat = AES-256-GCM(gövde) ; anahtar yalnızca yükleyicinin içinde, parçalı.
+import { createCipheriv, randomBytes as rnd } from 'node:crypto';
+
+const payloadPath = join(serverDir, 'core.dat');
+const loaderPath = join(serverDir, 'server.mjs');
+
+const plain = readFileSync(bundlePath);
+const key = rnd(32);
+const iv = rnd(12);
+const cipher = createCipheriv('aes-256-gcm', key, iv);
+const body = Buffer.concat([cipher.update(plain), cipher.final()]);
+const tag = cipher.getAuthTag();
+writeFileSync(payloadPath, Buffer.concat([iv, tag, body]));
+
+const nMixed = [...key].map((b, i) => (b ^ ((0x5a + i * 7) & 0xff)) & 0xff);
+const keyInstall = `const _p=[${nMixed.join(',')}];const _k=Buffer.from(_p.map((v,i)=>(v^((0x5a+i*7)&0xff))&0xff));`;
+
+writeFileSync(
+  loaderPath,
+  `import { readFileSync } from 'node:fs';
+import { createDecipheriv } from 'node:crypto';
+import { createRequire } from 'node:module';
+import { runInThisContext } from 'node:vm';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const base = dirname(fileURLToPath(import.meta.url));
+const require = createRequire(import.meta.url);
+const blob = readFileSync(join(base, 'core.dat'));
+${keyInstall}
+const decipher = createDecipheriv('aes-256-gcm', _k, blob.subarray(0, 12));
+decipher.setAuthTag(blob.subarray(12, 28));
+let source;
+try {
+  source = Buffer.concat([decipher.update(blob.subarray(28)), decipher.final()]).toString('utf8');
+} catch {
+  console.error('Uygulama dosyaları bozuk görünüyor. Paketi yeniden çıkartın.');
+  process.exit(1);
+}
+const mod = { exports: {} };
+runInThisContext('(function(exports,require,module,__filename,__dirname){' + source + String.fromCharCode(10) + '})', {
+  filename: join(base, 'core.cjs'),
+})(mod.exports, require, mod, join(base, 'core.cjs'), base);
+`,
+);
+
+rmSync(bundlePath, { force: true });
 
 // 3) Paneller ve launcher önizlemesi
 console.log('[dist] Paneller kopyalanıyor…');
