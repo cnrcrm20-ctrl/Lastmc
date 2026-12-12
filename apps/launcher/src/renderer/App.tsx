@@ -364,6 +364,22 @@ export function App() {
     flash(resolved.playBlocked ? 'err' : 'ok', resolved.message);
   };
 
+  const runUpdateRef = useRef<null | (() => Promise<void>)>(null);
+
+  // Windows bildirimine tıklanınca güncelleme indirmesi otomatik başlar.
+  useEffect(() => {
+    if (!bridge.preview) {
+      const off = bridge.onUpdatePrompt(() => {
+        setUpdateState((state) => {
+          if (state === 'idle') void runUpdateRef.current?.();
+          return state;
+        });
+      });
+      return off;
+    }
+    return undefined;
+  }, [bridge]);
+
   const runUpdate = async () => {
     if (!update) return;
     setUpdateState('downloading');
@@ -378,6 +394,10 @@ export function App() {
     setUpdateState('ready');
     flash('ok', 'Güncelleme indirildi ve SHA256 doğrulandı');
   };
+
+  useEffect(() => {
+    runUpdateRef.current = runUpdate;
+  }, [runUpdate]);
 
   const installUpdate = async () => {
     if (!updatePath) return;

@@ -38,41 +38,21 @@ jobs:
           wget -q https://github.com/PojavLauncherTeam/LTW/releases/latest/download/ltw-release.aar
           ls -la
 
-      - name: JRE 8
-        uses: dawidd6/action-download-artifact@v9
-        continue-on-error: true
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          workflow: build.yml
-          workflow_conclusion: success
-          repo: PojavLauncherTeam/android-openjdk-build-multiarch
-          branch: buildjre8
-          name: jre8-pojav
-          path: engine/app_pojavlauncher/src/main/assets/components/jre
-
-      - name: JRE 17
-        uses: dawidd6/action-download-artifact@v9
-        continue-on-error: true
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          workflow: build.yml
-          workflow_conclusion: success
-          repo: PojavLauncherTeam/android-openjdk-build-multiarch
-          branch: buildjre17-21
-          name: jre17-pojav
-          path: engine/app_pojavlauncher/src/main/assets/components/jre-new
-
-      - name: JRE 21
-        uses: dawidd6/action-download-artifact@v9
-        continue-on-error: true
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          workflow: build.yml
-          workflow_conclusion: success
-          repo: PojavLauncherTeam/android-openjdk-build-multiarch
-          branch: buildjre17-21
-          name: jre21-pojav
-          path: engine/app_pojavlauncher/src/main/assets/components/jre-21
+      - name: Pojav resmi APK'sından JRE/LWJGL katmanını al
+        run: |
+          set -e
+          wget -q -O pojav.apk https://github.com/PojavLauncherTeam/PojavLauncher/releases/latest/download/PojavLauncher.apk
+          ls -lh pojav.apk
+          mkdir -p /tmp/pj
+          unzip -q pojav.apk 'assets/components/*' -d /tmp/pj || true
+          if [ ! -d /tmp/pj/assets/components ]; then
+            echo "::error::Pojav APK'sında assets/components bulunamadı — runtime gömülemiyor."
+            exit 1
+          fi
+          ls /tmp/pj/assets/components
+          mkdir -p engine/app_pojavlauncher/src/main/assets/components
+          cp -r /tmp/pj/assets/components/. engine/app_pojavlauncher/src/main/assets/components/
+          du -sh engine/app_pojavlauncher/src/main/assets/components
 
       - name: Gradle
         uses: gradle/actions/setup-gradle@v4

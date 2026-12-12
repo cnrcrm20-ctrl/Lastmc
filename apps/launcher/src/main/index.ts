@@ -2,7 +2,7 @@
  * LastMC Launcher — Electron ana süreç.
  * Güvenlik: contextIsolation açık, nodeIntegration kapalı, yalnızca allowlist IPC.
  */
-import { app, BrowserWindow, ipcMain, nativeTheme, shell } from 'electron';
+import { app, BrowserWindow, ipcMain, nativeTheme, Notification as ElectronNotification, shell } from 'electron';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { DEFAULT_UPDATE_PUBLIC_KEY } from '../shared/update-key';
@@ -33,6 +33,7 @@ const APP_VERSION = '1.0.0';
 /** Merkezi yapılandırma noktası — API adresi yalnızca burada tanımlı. */
 const API_BASE_URL = process.env.LASTMC_API_URL ?? 'https://panel.lastmc.com.tr';
 /** Launcher'a gömülü güncelleme doğrulama anahtarı (özel anahtar ASLA gömülmez). */
+const notifiedVersions = new Set<string>();
 const UPDATE_PUBLIC_KEY = process.env.LASTMC_UPDATE_PUBLIC_KEY || DEFAULT_UPDATE_PUBLIC_KEY;
 
 const isDev = !app.isPackaged;
@@ -313,8 +314,28 @@ function registerIpc(): void {
         publicKey: UPDATE_PUBLIC_KEY,
         fetchManifest: () => (manifestUrl ? fetch(manifestUrl).then((r) => r.json()) : api.getUpdateManifest()),
       });
-      const manifest =
-        decision.kind === 'up_to_date' ? null : decision.manifest;
+      const manifest = decision.kind === 'up_to_date' ? null : decision.manifest;
+
+      // Windows bildirimi: yeni sürüm hazırsa bir kez göster, tıklanınca indir.
+      if (manifest && !notifiedVersions.has(manifest.version) && ElectronNotification.isSupported()) {
+        notifiedVersions.add(manifest.version);
+        const zorunlu = decision.kind === 'mandatory';
+        const bildirim = new ElectronNotification({
+          title: zorunlu ? `LastMC ${manifest.version} güncellemesi zorunlu` : `LastMC ${manifest.version} hazır`,
+          body: zorunlu
+            ? 'Devam etmek için güncelle. İndirmek için tıkla.'
+            : 'Yeni sürüm indirilmeye hazır. Başlatmak için tıkla.',
+          silent: false,
+        });
+        bildirim.on('click', () => {
+          mainWindow?.show();
+          mainWindow?.focus();
+          send('update:prompt', { mandatory: zorunlu });
+        });
+        bildirim.show();
+        log.info('Güncelleme bildirimi gösterildi', { version: manifest.version });
+      }
+
       return { ok: true, decision, manifest };
     } catch (err) {
       return { ok: false, error: (err as Error).message };

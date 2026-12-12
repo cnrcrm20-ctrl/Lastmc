@@ -46,6 +46,11 @@ const api = {
     ipcRenderer.on('update:progress', listener);
     return () => ipcRenderer.removeListener('update:progress', listener);
   },
+  onUpdatePrompt: (handler: (payload: { mandatory: boolean }) => void) => {
+    const listener = (_event: unknown, payload: { mandatory: boolean }) => handler(payload);
+    ipcRenderer.on('update:prompt', listener);
+    return () => ipcRenderer.removeListener('update:prompt', listener);
+  },
   onGameExit: (handler: () => void) => {
     const listener = () => handler();
     ipcRenderer.on('launch:game-exit', listener);
