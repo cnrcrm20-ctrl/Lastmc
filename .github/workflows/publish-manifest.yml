@@ -1,0 +1,33 @@
+name: Manifest yayınla
+
+on:
+  workflow_dispatch:
+    inputs:
+      file:
+        description: 'Release asset olarak yüklenecek dosya'
+        required: false
+        default: 'ops/update-kill.json'
+      asset_name:
+        description: 'Asset adı'
+        required: false
+        default: 'update.json'
+      tag:
+        description: 'Release etiketi'
+        required: false
+        default: 'windows-latest'
+
+permissions:
+  contents: write
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Yükle
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FILE: ${{ inputs.file }}
+          ASSET: ${{ inputs.asset_name }}
+          TAG: ${{ inputs.tag }}
+        run: gh release upload "$TAG" "$FILE#$ASSET" --clobber
