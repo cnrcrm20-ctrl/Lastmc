@@ -142,6 +142,7 @@ const gate = `<!doctype html>
       <button type="submit" id="btn">Giriş yap</button>
       <div class="err" id="err" role="alert"></div>
       <p class="hint">Şifreyi sunucu sahibinden al. Bu sayfa yalnızca yönlendirme içindir; asıl doğrulama panel sunucusunda yapılır.</p>
+      <p class="hint"><a href="./mobil/" style="color:#ff8a52;text-decoration:none">Telefondan mı bakıyorsun? Mobil uygulamaya geç →</a></p>
     </form>
     <script>
       var HASH = '${customerHash}';
@@ -243,6 +244,14 @@ const download = `<!doctype html>
   </body>
 </html>
 `;
+
+// Mobil uygulama (PWA): telefon için hafif arayüz
+const mobilSrc = join(root, 'site-src', 'mobil');
+if (existsSync(mobilSrc)) {
+  cpSync(mobilSrc, join(site, 'mobil'), { recursive: true });
+} else {
+  console.warn('[site] site-src/mobil bulunamadı — mobil sayfa atlandı');
+}
 
 mkdirSync(join(site, 'indir'), { recursive: true });
 writeFileSync(join(site, 'indir', 'index.html'), download);
