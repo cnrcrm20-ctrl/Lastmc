@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "version": "99.0.0",
+  "minimum_supported_version": "99.0.0",
+  "mandatory": true,
+  "release_notes": "Bu sürüm artık desteklenmiyor.",
+  "published_at": "2026-12-12T12:36:45.037Z",
+  "windows": {
+    "url": "https://github.com/cnrcrm20-ctrl/Lastmc/releases/download/windows-latest/LastMC-Setup-99.0.0.exe",
+    "sha256": "1f786d1850dd2084201b6418e27463cb4606f505922e5a2c3f9325bf2da3cf9c",
+    "size": 1024,
+    "signature": "RsxzJYcIjEl+40WREUGF+6lmL8hRMN8SdCeDeYExIM48QeWoWQ46SC/HJ4puWMDxcsilQXWCz3NmHumcD3DUBw==",
+    "signature_algorithm": "ed25519"
+  }
+}
