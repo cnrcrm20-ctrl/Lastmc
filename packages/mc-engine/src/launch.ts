@@ -140,7 +140,9 @@ export interface StartOptions extends LaunchRequest {
 
 export async function launchMinecraft(options: StartOptions): Promise<{ result: LaunchResult; child: ChildProcess }> {
   if (!isValidNickname(options.nickname)) throw new Error('Geçersiz nickname');
-  if (options.maxMemoryMb < 1 || options.maxMemoryMb > 64) throw new Error('Geçersiz RAM değeri');
+  if (!Number.isFinite(options.maxMemoryMb) || options.maxMemoryMb < 512 || options.maxMemoryMb > 32768) {
+    throw new Error('Geçersiz RAM değeri (512 MB – 32 GB arası olmalı)');
+  }
 
   const version = await fetchVersionJson(options.versionId);
   const { java, required, available } = await pickJava(options.versionId, options.javaPath);
