@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Component, useCallback, useEffect, useState, type ErrorInfo, type ReactNode } from 'react';
 import { apiGet, apiSend, PanelApiError } from './api';
 import type { MeResponse, Overview } from './types';
 import { Button, Spinner, StatusPill, ToastProvider, useToast } from './ui';
@@ -15,6 +15,41 @@ import { RanksSection, StoreSection } from './sections/CommerceSections';
 import { HighPrivilegeSection } from './sections/HighPrivilegeSection';
 
 export type PanelKind = 'owner' | 'customer';
+
+/** Beklenmedik bir hata tüm ekranı siyaha çevirmesin: mesaj + yenile. */
+class Boundary extends Component<{ children: ReactNode }, { error: Error | null }> {
+  state = { error: null as Error | null };
+
+  static getDerivedStateFromError(error: Error) {
+    return { error };
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error('[panel] render hatası', error, info.componentStack);
+  }
+
+  render() {
+    if (this.state.error) {
+      return (
+        <div className="boot">
+          <div style={{ textAlign: 'center', maxWidth: 420, padding: 24 }}>
+            <strong style={{ letterSpacing: '0.3em', fontSize: 13 }}>LASTMC</strong>
+            <p className="muted" style={{ margin: '12px 0 16px' }}>
+              Panel yüklenirken bir hata oluştu. Sayfayı yenilemeyi dene.
+            </p>
+            <button className="btn btn-primary" onClick={() => location.reload()}>
+              Yenile
+            </button>
+            <p className="muted" style={{ fontSize: 11, marginTop: 14 }}>
+              {this.state.error.message}
+            </p>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 const TABS: Record<PanelKind, { id: string; label: string }[]> = {
   owner: [
@@ -277,8 +312,10 @@ function Shell({ panel }: { panel: PanelKind }) {
 
 export function App({ panel }: { panel: PanelKind }) {
   return (
-    <ToastProvider>
-      <Shell panel={panel} />
-    </ToastProvider>
+    <Boundary>
+      <ToastProvider>
+        <Shell panel={panel} />
+      </ToastProvider>
+    </Boundary>
   );
 }

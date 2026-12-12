@@ -44,9 +44,24 @@ for (const { from, to } of sources) {
 
 // Sahip paneli: arama motorlarına kapalı.
 const ownerIndex = join(site, ownerSlug, 'index.html');
-const ownerHtml = readFileSync(ownerIndex, 'utf8').replace(
-  '</title>',
-  '</title>\n    <meta name="robots" content="noindex, nofollow, noarchive" />',
+const basePath = (process.env.SITE_BASE || '/Lastmc/').replace(/\/*$/, '/');
+let ownerHtml = readFileSync(ownerIndex, 'utf8')
+  .replace('</title>', '</title>\n    <meta name="robots" content="noindex, nofollow, noarchive" />')
+  .replace('<head>', `<head>\n    <base href="${basePath}${ownerSlug}/" />`);
+
+// Siyah ekran yerine anlaşılır mesaj: paket yüklenemezse kullanıcı ne olduğunu görsün.
+ownerHtml = ownerHtml.replace(
+  '<div id="root"></div>',
+  `<div id="root"></div>
+    <noscript><p style="color:#f3ede6;font-family:system-ui;padding:24px">Bu panel için JavaScript gerekli.</p></noscript>
+    <script>
+      setTimeout(function () {
+        var root = document.getElementById('root');
+        if (root && root.children.length === 0) {
+          root.innerHTML = '<div style="min-height:100vh;display:grid;place-items:center;background:#08090b;color:#f3ede6;font-family:system-ui;text-align:center;padding:24px"><div><strong style="letter-spacing:.3em;font-size:13px">LASTMC</strong><p style="color:#a89e94;font-size:13px;margin-top:10px">Panel yüklenemedi. Sayfayı yenileyin.<br><a href="" style="color:#ff9a4d">Yenile</a></p></div></div>';
+        }
+      }, 6000);
+    </script>`,
 );
 writeFileSync(ownerIndex, ownerHtml);
 
@@ -62,9 +77,12 @@ const index = `<!doctype html>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow, noarchive" />
     <title></title>
-    <style>html,body{margin:0;height:100%;background:#08090b}</style>
+    <style>
+      html,body{margin:0;height:100%;background:#08090b;color:#6f665e;font-family:'Segoe UI',system-ui,sans-serif}
+      body{display:grid;place-items:center;font-size:12px;letter-spacing:.18em;text-transform:uppercase}
+    </style>
   </head>
-  <body></body>
+  <body><span>LastMC</span></body>
 </html>
 `;
 
@@ -134,7 +152,7 @@ writeFileSync(join(site, 'indir', 'index.html'), download);
 writeFileSync(join(site, 'index.html'), index);
 writeFileSync(
   join(site, '404.html'),
-  '<!doctype html><html><head><meta charset="utf-8"><meta name="robots" content="noindex"></head><body style="margin:0;height:100vh;background:#08090b"></body></html>',
+  '<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Sayfa bulunamadı</title></head><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#08090b;color:#a89e94;font-family:system-ui,sans-serif;font-size:13px;text-align:center"><div><strong style="letter-spacing:.3em;color:#f3ede6">LASTMC</strong><p>Bu adreste bir sayfa yok.</p></div></body></html>',
 );
 
 console.log(`[site] hazır → site/ (owner: /${ownerSlug}/)`);
