@@ -133,9 +133,28 @@ jobs:
           APK=$(find engine/app_pojavlauncher/build/outputs/apk/debug -name '*.apk' | head -1)
           echo "APK: $APK ($(stat -c%s "$APK") bayt)"
           cp "$APK" out/LastMC-Engine.apk
+          SIZE=$(stat -c%s out/LastMC-Engine.apk)
+          echo "Boyut: $SIZE bayt"
+          if [ "$SIZE" -lt 60000000 ]; then
+            echo "::error::APK çok küçük ($SIZE bayt) — JRE katmanı APK'ya girmemiş olabilir."
+            exit 1
+          fi
           cd out && sha256sum *.apk > SHA256SUMS-ENGINE.txt && cat SHA256SUMS-ENGINE.txt
 
       - uses: actions/upload-artifact@v4
         with:
           name: LastMC-Engine
           path: out/*
+
+      - name: Release (engine-latest)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: engine-latest
+          name: LastMC Engine (Pojav motoru gömülü)
+          body: |
+            PojavLauncher açık kaynak motoru + LastMC marka katmanı.
+            Ayrı PojavLauncher kurulumu gerekmez; motor APK içindedir.
+          files: |
+            out/LastMC-Engine.apk
+            out/SHA256SUMS-ENGINE.txt
+          fail_on_unmatched_files: false
