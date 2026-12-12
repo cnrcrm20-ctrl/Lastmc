@@ -82,6 +82,7 @@ export interface Bridge {
   onProgress(handler: (update: ProgressUpdate) => void): () => void;
   onUpdateProgress(handler: (update: { received: number; total: number; bytesPerSecond: number }) => void): () => void;
   onGameExit(handler: () => void): () => void;
+  onUpdatePrompt(handler: (payload: { mandatory: boolean }) => void): () => void;
 }
 
 declare global {
@@ -350,6 +351,7 @@ function createPreviewBridge(): Bridge {
       exitListeners.add(handler);
       return () => exitListeners.delete(handler);
     },
+    onUpdatePrompt: () => () => undefined,
   };
 }
 
