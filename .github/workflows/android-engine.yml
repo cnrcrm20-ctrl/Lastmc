@@ -131,6 +131,7 @@ jobs:
         with:
           tag_name: android-latest
           name: Android · LastMC
+          make_latest: false
           body: |
             PojavLauncher açık kaynak motoru + LastMC marka katmanı.
             Ayrı PojavLauncher kurulumu gerekmez; motor APK içindedir.
