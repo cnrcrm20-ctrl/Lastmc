@@ -9,6 +9,7 @@ import { ConfigClient, LAUNCHER_DEFAULT_CONFIG, LastmcApiClient, type ResolvedCo
 import {
   detectJava,
   ensureJava,
+  findJavaBinary,
   installResourcePack,
   installVersion,
   launchMinecraft,
@@ -202,7 +203,15 @@ function registerIpc(): void {
   });
 
   ipcMain.handle('java:detect', async (_event, versionId: string) => {
-    const settings = readLocalSettings();
+    let settings = readLocalSettings();
+    // Launcher'ın kendi kurduğu runtime varsa onu kullan (tekrar indirme yok).
+    if (!settings.javaPath) {
+      const bundled = findJavaBinary(userData('runtime'));
+      if (bundled) {
+        settings = writeLocalSettings({ javaPath: bundled });
+        log.info('Paket içi Java bulundu', { path: bundled });
+      }
+    }
     const result = await pickJava(versionId, settings.javaPath);
     return { required: result.required, java: result.java, available: result.available };
   });
@@ -301,7 +310,11 @@ function registerIpc(): void {
   });
 
   ipcMain.handle('java:list', async () => {
-    const settings = readLocalSettings();
+    let settings = readLocalSettings();
+    if (!settings.javaPath) {
+      const bundled = findJavaBinary(userData('runtime'));
+      if (bundled) settings = writeLocalSettings({ javaPath: bundled });
+    }
     const list = await detectJava(settings.javaPath);
     return { available: list, selected: settings.javaPath };
   });

@@ -95,3 +95,10 @@ Build çıktıları DOM'a basılıyor mu, import sırasında çöküyor mu:
 - Otomatik Java: `ensureJava()` Adoptium'dan Temurin JRE indirir + PowerShell `Expand-Archive` ile açar.
   **Test edilmedi:** gerçek indirme/kurulum (sandbox'ta Windows ve dış ağ yok); kod yolu tip kontrolünden geçti.
 - Launcher başlığı artık `branding.serverName` (varsayılan "SUNUCU API"), panelden düzenlenebilir.
+
+## v2.0.4 — RAM doğrulama düzeltmesi + özel açılış ekranı
+- **Kritik düzeltme:** `launchMinecraft` RAM sınırını GB gibi kontrol ediyordu (1–64), launcher 4096 MB gönderdiği için
+  “Geçersiz RAM değeri” hatası veriyordu. Aralık 512–32768 MB oldu. Birim testi: `tests/unit/launch-args.test.ts`.
+- Sunucuya otomatik bağlanma (`--server` / `--port` / `quickPlayMultiplayer`) testle sabitlendi.
+- Java bir kez kurulduktan sonra `runtime` klasöründen otomatik bulunur; ikinci kez indirilmez.
+- Açılış ekranı yenilendi (tilki halo, blok ızgarası, LASTMC + SUNUCU API, adım göstergesi).

@@ -397,13 +397,25 @@ export function App() {
     return (
       <div className="app boot-screen">
         <Embers />
+        <div className="boot-grid" aria-hidden />
         <div className="boot-inner">
-          <img src="./lastmc-fox.png" alt="" className="boot-logo" />
-          <div className="boot-word">LASTMC</div>
+          <div className="boot-mark">
+            <span className="boot-halo" aria-hidden />
+            <img src="./lastmc-fox.png" alt="" className="boot-logo" />
+          </div>
+          <div className="boot-word">
+            LAST<span>MC</span>
+          </div>
+          <div className="boot-sub">SUNUCU API</div>
           <div className="boot-bar">
             <span />
           </div>
-          <div className="boot-hint">launcher hazırlanıyor</div>
+          <div className="boot-steps" aria-hidden>
+            <i className="on" />
+            <i />
+            <i />
+          </div>
+          <div className="boot-hint">istemci hazırlanıyor</div>
         </div>
       </div>
     );

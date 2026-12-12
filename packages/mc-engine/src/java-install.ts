@@ -36,7 +36,7 @@ function runtimeUrl(major: number): string {
   return `${ADOPTIUM}/${major}/ga/${os}/${arch}/jre/hotspot/normal/eclipse?project=tik`;
 }
 
-function findJavaBinary(root: string): string | null {
+export function findJavaBinary(root: string): string | null {
   const name = process.platform === 'win32' ? 'java.exe' : 'java';
   const stack = [root];
   while (stack.length) {
